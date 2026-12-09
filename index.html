@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>SKM ROOMS — Booking, Billing, Shift & Audit Management</title>
+    <title>SKM ROOMS — Booking, Billing, Shift, Audit & Online Portal</title>
     <!-- Tailwind CSS -->
     <script src="https://cdn.tailwindcss.com"></script>
     <!-- Lucide Icons -->
@@ -101,545 +101,900 @@
     <!-- Toast Notification Container -->
     <div id="toast-container" class="fixed bottom-4 right-4 z-50 flex flex-col gap-2 pointer-events-none"></div>
 
-    <!-- Top Navigation & Property Header -->
-    <header class="bg-gradient-to-r from-emerald-950 via-emerald-900 to-teal-900 text-white shadow-lg sticky top-0 z-30">
-        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-3.5">
-            <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-3">
-                <!-- Brand Identity & Address -->
-                <div class="flex items-start sm:items-center gap-3.5">
-                    <div class="bg-amber-400 text-emerald-950 p-2.5 rounded-xl shadow-md shrink-0 mt-0.5 sm:mt-0">
-                        <i data-lucide="building-2" class="w-7 h-7 stroke-[2.2]"></i>
-                    </div>
-                    <div>
-                        <div class="flex items-center gap-2.5 flex-wrap">
-                            <h1 class="text-xl sm:text-2xl font-extrabold tracking-tight text-white" id="header-hotel-name">SKM ROOMS</h1>
-                            <span class="px-2 py-0.5 text-[11px] font-semibold uppercase tracking-wider bg-amber-400/20 text-amber-300 border border-amber-400/30 rounded-full">
-                                Guest House & Stay
-                            </span>
-                        </div>
-                        <p class="text-xs sm:text-sm text-emerald-100/90 flex items-center gap-1.5 mt-0.5">
-                            <i data-lucide="map-pin" class="w-3.5 h-3.5 text-amber-400 shrink-0"></i>
-                            <span id="header-hotel-address">Kodaikanal Main Road, Ganguvarpatti (Genguvarpatti), Theni District, Tamil Nadu - 625203</span>
-                        </p>
-                    </div>
-                </div>
+    <!-- ===================================================================== -->
+    <!-- DESK APPLICATION WRAPPER (HIDDEN WHEN IN GUEST ONLINE PORTAL MODE)    -->
+    <!-- ===================================================================== -->
+    <div id="desk-app-shell" class="flex-1 flex flex-col">
 
-                <!-- Active Role Badge & Header Actions -->
-                <div class="flex flex-wrap items-center gap-2 sm:gap-2.5 self-start lg:self-center">
-                    <div class="hidden xl:flex flex-col text-right mr-1 border-r border-emerald-700/60 pr-3">
-                        <span class="text-xs text-emerald-300 font-medium" id="live-clock"></span>
-                        <span class="text-[11px] text-emerald-200/70" id="header-phone-display">Ph: +91 98421 45678</span>
-                    </div>
-
-                    <!-- Active User & Shift Pill (Click to Switch User/Role) -->
-                    <button onclick="openRoleSwitcherModal()" id="active-user-badge" class="bg-emerald-950/80 hover:bg-emerald-950 border border-emerald-600/70 px-3 py-1.5 rounded-xl text-left flex items-center gap-2.5 transition cursor-pointer shadow-xs" title="Click to Switch Role / Employee / Shift">
-                        <div id="user-role-icon-wrap" class="w-7 h-7 rounded-lg bg-amber-400 text-emerald-950 flex items-center justify-center shrink-0">
-                            <i data-lucide="shield-check" class="w-4 h-4"></i>
+        <!-- Top Navigation & Property Header -->
+        <header class="bg-gradient-to-r from-emerald-950 via-emerald-900 to-teal-900 text-white shadow-lg sticky top-0 z-30">
+            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-3.5">
+                <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-3">
+                    <!-- Brand Identity & Address -->
+                    <div class="flex items-start sm:items-center gap-3.5">
+                        <div class="bg-amber-400 text-emerald-950 p-2.5 rounded-xl shadow-md shrink-0 mt-0.5 sm:mt-0">
+                            <i data-lucide="building-2" class="w-7 h-7 stroke-[2.2]"></i>
                         </div>
-                        <div class="leading-tight">
-                            <div class="flex items-center gap-1.5">
-                                <span class="text-xs font-bold text-white" id="header-user-name">Admin</span>
-                                <span id="header-role-tag" class="text-[10px] font-extrabold uppercase px-1.5 py-0.2 rounded bg-amber-400 text-emerald-950">ADMIN</span>
+                        <div>
+                            <div class="flex items-center gap-2.5 flex-wrap">
+                                <h1 class="text-xl sm:text-2xl font-extrabold tracking-tight text-white" id="header-hotel-name">SKM ROOMS</h1>
+                                <span class="px-2 py-0.5 text-[11px] font-semibold uppercase tracking-wider bg-amber-400/20 text-amber-300 border border-amber-400/30 rounded-full">
+                                    Guest House & Stay
+                                </span>
                             </div>
-                            <div class="text-[10px] text-emerald-300 flex items-center gap-1" id="header-shift-display">
-                                <span>Morning Shift</span> • <span class="underline">Switch</span>
-                            </div>
-                        </div>
-                    </button>
-
-                    <button onclick="openNewBookingModal()" class="bg-amber-400 hover:bg-amber-300 text-emerald-950 font-semibold px-3.5 py-2 rounded-xl text-sm flex items-center gap-1.5 shadow-sm transition cursor-pointer">
-                        <i data-lucide="plus-circle" class="w-4 h-4"></i>
-                        <span>New Check-In</span>
-                    </button>
-
-                    <!-- Admin-Only Staff & Settings Buttons -->
-                    <button onclick="openStaffModal()" id="btn-header-staff" class="bg-emerald-800/90 hover:bg-emerald-700 text-white border border-emerald-600 px-3 py-2 rounded-xl text-sm flex items-center gap-1.5 transition cursor-pointer" title="Manage Employees & Shifts (Admin Only)">
-                        <i data-lucide="user-cog" class="w-4 h-4 text-amber-300"></i>
-                        <span class="hidden sm:inline">Staff</span>
-                    </button>
-
-                    <button onclick="openSettingsModal()" id="btn-header-settings" class="bg-emerald-800/80 hover:bg-emerald-700 text-white border border-emerald-700 px-3 py-2 rounded-xl text-sm flex items-center gap-1.5 transition cursor-pointer" title="Property, Security & JSON Backup Settings">
-                        <i data-lucide="settings" class="w-4 h-4"></i>
-                    </button>
-                </div>
-            </div>
-        </div>
-
-        <!-- Navigation Tabs -->
-        <div class="bg-emerald-950/60 border-t border-emerald-800/60">
-            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex overflow-x-auto gap-1 sm:gap-2 py-1.5">
-                <button onclick="switchTab('dashboard')" id="tab-dashboard" class="nav-tab px-4 py-2 rounded-lg text-sm font-medium flex items-center gap-2 transition whitespace-nowrap bg-white text-emerald-950 shadow-sm">
-                    <i data-lucide="layout-grid" class="w-4 h-4"></i>
-                    Live Room Status
-                </button>
-                <button onclick="switchTab('bookings')" id="tab-bookings" class="nav-tab px-4 py-2 rounded-lg text-sm font-medium flex items-center gap-2 transition whitespace-nowrap text-emerald-100 hover:bg-emerald-800/60">
-                    <i data-lucide="receipt" class="w-4 h-4"></i>
-                    <span id="tab-bookings-label">Bookings & Billing Ledger</span>
-                </button>
-                <button onclick="switchTab('shiftreport')" id="tab-shiftreport" class="nav-tab px-4 py-2 rounded-lg text-sm font-medium flex items-center gap-2 transition whitespace-nowrap text-emerald-100 hover:bg-emerald-800/60">
-                    <i data-lucide="clipboard-list" class="w-4 h-4"></i>
-                    Shift Report & Cash Tally
-                </button>
-                <button onclick="switchTab('quickbill')" id="tab-quickbill" class="nav-tab px-4 py-2 rounded-lg text-sm font-medium flex items-center gap-2 transition whitespace-nowrap text-emerald-100 hover:bg-emerald-800/60">
-                    <i data-lucide="calculator" class="w-4 h-4"></i>
-                    Walk-In / Quick Invoice
-                </button>
-                <button onclick="switchTab('auditlog')" id="tab-auditlog" class="nav-tab hidden px-4 py-2 rounded-lg text-sm font-medium flex items-center gap-2 transition whitespace-nowrap text-amber-200 hover:bg-emerald-800/60">
-                    <i data-lucide="history" class="w-4 h-4 text-amber-300"></i>
-                    Audit Log (Admin)
-                </button>
-            </div>
-        </div>
-    </header>
-
-    <!-- Main Content Container -->
-    <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6">
-
-        <!-- Role Access Notice Banner for Employees -->
-        <div id="employee-access-banner" class="hidden mb-5 bg-amber-50 border border-amber-200 rounded-2xl px-4 py-3 flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-xs text-amber-900">
-            <div class="flex items-center gap-2">
-                <i data-lucide="lock" class="w-4 h-4 text-amber-600 shrink-0"></i>
-                <span>
-                    <strong>Employee Mode (<span id="banner-emp-name">Staff</span> — <span id="banner-emp-shift">Shift</span>):</strong>
-                    You have access to <strong>Today's Billed</strong> and <strong>Unfinished / Pending Bills</strong>. Settled bills are locked; full bill history, totals, editing, deletion, audit log & backups require <strong>Admin</strong> login.
-                </span>
-            </div>
-            <button onclick="openRoleSwitcherModal('admin')" class="self-start sm:self-center shrink-0 px-3 py-1.5 bg-amber-600 hover:bg-amber-700 text-white font-semibold rounded-lg transition cursor-pointer">
-                Admin Login
-            </button>
-        </div>
-
-        <!-- KPI Summary Strip (Adapts dynamically for Admin vs Employee) -->
-        <section class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3 sm:gap-4 mb-6">
-            <div class="bg-white p-4 rounded-2xl border border-slate-200/80 shadow-sm flex items-center justify-between">
-                <div>
-                    <p class="text-xs font-medium text-slate-500 uppercase tracking-wider">Total Rooms</p>
-                    <p class="text-2xl font-bold text-slate-800 mt-1" id="kpi-total">0</p>
-                </div>
-                <div class="w-10 h-10 rounded-xl bg-slate-100 text-slate-600 flex items-center justify-center">
-                    <i data-lucide="door-closed" class="w-5 h-5"></i>
-                </div>
-            </div>
-
-            <div class="bg-white p-4 rounded-2xl border border-emerald-200/80 shadow-sm flex items-center justify-between">
-                <div>
-                    <p class="text-xs font-medium text-emerald-600 uppercase tracking-wider">Available Now</p>
-                    <p class="text-2xl font-bold text-emerald-700 mt-1" id="kpi-available">0</p>
-                </div>
-                <div class="w-10 h-10 rounded-xl bg-emerald-50 text-emerald-600 flex items-center justify-center">
-                    <i data-lucide="check-circle-2" class="w-5 h-5"></i>
-                </div>
-            </div>
-
-            <div class="bg-white p-4 rounded-2xl border border-rose-200/80 shadow-sm flex items-center justify-between">
-                <div>
-                    <p class="text-xs font-medium text-rose-600 uppercase tracking-wider">Occupied</p>
-                    <p class="text-2xl font-bold text-rose-700 mt-1" id="kpi-occupied">0</p>
-                </div>
-                <div class="w-10 h-10 rounded-xl bg-rose-50 text-rose-600 flex items-center justify-center">
-                    <i data-lucide="users" class="w-5 h-5"></i>
-                </div>
-            </div>
-
-            <!-- 4th KPI: Pending/Unfinished Bills for Employee OR Cleaning/Maint for Admin -->
-            <div class="bg-white p-4 rounded-2xl border border-amber-200/80 shadow-sm flex items-center justify-between">
-                <div>
-                    <p class="text-xs font-medium text-amber-600 uppercase tracking-wider" id="kpi-fourth-label">Cleaning / Maint.</p>
-                    <p class="text-2xl font-bold text-amber-700 mt-1" id="kpi-fourth-val">0</p>
-                </div>
-                <div class="w-10 h-10 rounded-xl bg-amber-50 text-amber-600 flex items-center justify-center">
-                    <i data-lucide="clock" class="w-5 h-5"></i>
-                </div>
-            </div>
-
-            <!-- 5th KPI: All-Time Revenue (Admin Only) OR Today's Billed Amount (Employee) -->
-            <div class="bg-white p-4 rounded-2xl border border-teal-200/80 shadow-sm flex items-center justify-between col-span-2 sm:col-span-1">
-                <div>
-                    <p class="text-xs font-medium text-teal-700 uppercase tracking-wider" id="kpi-revenue-label">All-Time Revenue</p>
-                    <p class="text-2xl font-bold text-teal-800 mt-1 font-mono" id="kpi-revenue">₹0</p>
-                    <p class="text-[10px] text-slate-400 mt-0.5" id="kpi-revenue-sub">Admin Total Ledger</p>
-                </div>
-                <div class="w-10 h-10 rounded-xl bg-teal-50 text-teal-700 flex items-center justify-center">
-                    <i data-lucide="indian-rupee" class="w-5 h-5"></i>
-                </div>
-            </div>
-        </section>
-
-        <!-- ================================================================= -->
-        <!-- TAB 1: LIVE ROOM STATUS DASHBOARD                                 -->
-        <!-- ================================================================= -->
-        <div id="view-dashboard" class="space-y-6">
-            <div class="bg-white p-4 rounded-2xl border border-slate-200/80 shadow-sm flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-                <div class="flex flex-wrap items-center gap-2">
-                    <span class="text-xs font-semibold text-slate-500 uppercase mr-1">Filter:</span>
-                    <button onclick="filterRooms('ALL')" class="room-filter-btn active px-3 py-1.5 rounded-lg text-xs font-semibold bg-slate-800 text-white transition" data-filter="ALL">All Rooms</button>
-                    <button onclick="filterRooms('Available')" class="room-filter-btn px-3 py-1.5 rounded-lg text-xs font-semibold bg-emerald-50 text-emerald-700 hover:bg-emerald-100 transition" data-filter="Available">Available</button>
-                    <button onclick="filterRooms('Occupied')" class="room-filter-btn px-3 py-1.5 rounded-lg text-xs font-semibold bg-rose-50 text-rose-700 hover:bg-rose-100 transition" data-filter="Occupied">Occupied</button>
-                    <button onclick="filterRooms('Cleaning')" class="room-filter-btn px-3 py-1.5 rounded-lg text-xs font-semibold bg-amber-50 text-amber-700 hover:bg-amber-100 transition" data-filter="Cleaning">Cleaning</button>
-                    <button onclick="filterRooms('Reserved')" class="room-filter-btn px-3 py-1.5 rounded-lg text-xs font-semibold bg-blue-50 text-blue-700 hover:bg-blue-100 transition" data-filter="Reserved">Reserved</button>
-                </div>
-
-                <div class="flex items-center gap-2" id="admin-add-room-wrapper">
-                    <button onclick="openAddRoomModal()" class="text-xs font-semibold text-emerald-700 hover:text-emerald-800 bg-emerald-50 hover:bg-emerald-100 px-3 py-2 rounded-xl flex items-center gap-1.5 transition">
-                        <i data-lucide="plus" class="w-3.5 h-3.5"></i> Add New Room
-                    </button>
-                </div>
-            </div>
-
-            <!-- Room Cards Grid -->
-            <div id="rooms-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4">
-                <!-- Populated dynamically via JS -->
-            </div>
-        </div>
-
-        <!-- ================================================================= -->
-        <!-- TAB 2: BOOKINGS & BILLING LEDGER (ROLE-FILTERED)                  -->
-        <!-- ================================================================= -->
-        <div id="view-bookings" class="hidden space-y-4">
-            <!-- Role Scope Alert for Ledger -->
-            <div id="ledger-scope-notice" class="bg-slate-900 text-white px-4 py-3 rounded-2xl flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-xs">
-                <div class="flex items-center gap-2">
-                    <i data-lucide="info" class="w-4 h-4 text-amber-400 shrink-0"></i>
-                    <span id="ledger-scope-text">Admin View: Showing complete bill history across all dates & shifts.</span>
-                </div>
-                <div id="ledger-admin-totals" class="font-mono text-amber-300 font-semibold">
-                    <!-- Populated via JS -->
-                </div>
-            </div>
-
-            <div class="bg-white p-4 rounded-2xl border border-slate-200/80 shadow-sm flex flex-col md:flex-row md:items-center justify-between gap-4">
-                <div class="flex flex-col sm:flex-row gap-3 flex-1">
-                    <div class="relative flex-1 max-w-md">
-                        <i data-lucide="search" class="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2"></i>
-                        <input type="text" id="booking-search" onkeyup="renderBookingsTable()" placeholder="Search guest name, phone, room no, staff, invoice #..." class="w-full pl-10 pr-4 py-2 text-sm border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-emerald-500">
-                    </div>
-                    <select id="booking-status-filter" onchange="renderBookingsTable()" class="px-3.5 py-2 text-sm border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-emerald-500 bg-white">
-                        <option value="ALL">All Visible Bills</option>
-                        <option value="Active">Checked-In (Active)</option>
-                        <option value="Reserved">Advance Reserved</option>
-                        <option value="PendingBalance">Unfinished / Balance Due</option>
-                        <option value="Checked-Out">Checked-Out / Settled</option>
-                    </select>
-                </div>
-
-                <div class="flex items-center gap-2" id="admin-export-wrapper">
-                    <button onclick="exportToCSV()" class="bg-emerald-700 hover:bg-emerald-800 text-white text-xs font-semibold px-4 py-2.5 rounded-xl flex items-center gap-1.5 shadow-sm transition">
-                        <i data-lucide="download" class="w-4 h-4"></i>
-                        Export All History (CSV)
-                    </button>
-                </div>
-            </div>
-
-            <!-- Bookings Table -->
-            <div class="bg-white rounded-2xl border border-slate-200/80 shadow-sm overflow-hidden">
-                <div class="overflow-x-auto">
-                    <table class="w-full text-left border-collapse">
-                        <thead>
-                            <tr class="bg-slate-50 border-b border-slate-200 text-[11px] font-bold uppercase tracking-wider text-slate-500">
-                                <th class="py-3.5 px-4">Invoice / Room</th>
-                                <th class="py-3.5 px-4">Guest & Transit</th>
-                                <th class="py-3.5 px-4">Stay Plan</th>
-                                <th class="py-3.5 px-4">Billed By & Shift</th>
-                                <th class="py-3.5 px-4 text-right">Total Bill</th>
-                                <th class="py-3.5 px-4 text-right">Balance Due</th>
-                                <th class="py-3.5 px-4 text-center">Status</th>
-                                <th class="py-3.5 px-4 text-right">Actions</th>
-                            </tr>
-                        </thead>
-                        <tbody id="bookings-table-body" class="divide-y divide-slate-100 text-sm">
-                            <!-- Populated dynamically -->
-                        </tbody>
-                    </table>
-                </div>
-                <div id="empty-bookings-state" class="hidden py-12 text-center">
-                    <i data-lucide="folder-open" class="w-10 h-10 text-slate-300 mx-auto mb-2"></i>
-                    <p class="text-slate-500 font-medium">No booking records found matching your current role view & filter.</p>
-                </div>
-            </div>
-        </div>
-
-        <!-- ================================================================= -->
-        <!-- TAB 3: SHIFT-WISE REPORT & CASH DRAWER HANDOVER TALLY             -->
-        <!-- ================================================================= -->
-        <div id="view-shiftreport" class="hidden space-y-5">
-            <!-- Filter Controls -->
-            <div class="bg-white p-4 rounded-2xl border border-slate-200/80 shadow-sm flex flex-col lg:flex-row lg:items-center justify-between gap-4 no-print">
-                <div class="flex flex-wrap items-center gap-3">
-                    <div>
-                        <label class="block text-[10px] font-bold uppercase text-slate-400 mb-1">Report Date</label>
-                        <div class="flex items-center gap-1.5">
-                            <input type="date" id="report-date-filter" onchange="renderShiftReport()" class="px-3 py-1.5 text-sm border border-slate-200 rounded-xl bg-white focus:ring-2 focus:ring-emerald-500 outline-none">
-                            <button onclick="setReportDateToday()" class="px-2.5 py-1.5 text-xs font-semibold bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-xl transition">Today</button>
-                            <button onclick="setReportDateAll()" id="btn-report-all-dates" class="px-2.5 py-1.5 text-xs font-semibold bg-amber-50 hover:bg-amber-100 text-amber-800 border border-amber-200 rounded-xl transition">All Dates (Admin)</button>
+                            <p class="text-xs sm:text-sm text-emerald-100/90 flex items-center gap-1.5 mt-0.5">
+                                <i data-lucide="map-pin" class="w-3.5 h-3.5 text-amber-400 shrink-0"></i>
+                                <span id="header-hotel-address">Kodaikanal Main Road, Ganguvarpatti (Genguvarpatti), Theni District, Tamil Nadu - 625203</span>
+                            </p>
                         </div>
                     </div>
 
-                    <div>
-                        <label class="block text-[10px] font-bold uppercase text-slate-400 mb-1">Shift Filter</label>
-                        <select id="report-shift-filter" onchange="renderShiftReport()" class="px-3 py-1.5 text-sm border border-slate-200 rounded-xl bg-white focus:ring-2 focus:ring-emerald-500 outline-none">
-                            <option value="ALL">All Shifts</option>
-                            <option value="Morning Shift">Morning Shift (6 AM - 2 PM)</option>
-                            <option value="Evening Shift">Evening Shift (2 PM - 10 PM)</option>
-                            <option value="Night Shift">Night Shift (10 PM - 6 AM)</option>
-                        </select>
-                    </div>
-
-                    <div>
-                        <label class="block text-[10px] font-bold uppercase text-slate-400 mb-1">Employee / Staff</label>
-                        <select id="report-employee-filter" onchange="renderShiftReport()" class="px-3 py-1.5 text-sm border border-slate-200 rounded-xl bg-white focus:ring-2 focus:ring-emerald-500 outline-none">
-                            <option value="ALL">All Staff Members</option>
-                        </select>
-                    </div>
-                </div>
-
-                <div class="flex items-center gap-2 self-end lg:self-center">
-                    <button onclick="printShiftReport()" class="bg-slate-800 hover:bg-slate-900 text-white text-xs font-semibold px-4 py-2.5 rounded-xl flex items-center gap-1.5 shadow-sm transition cursor-pointer">
-                        <i data-lucide="printer" class="w-4 h-4"></i>
-                        Print Shift Handover Report
-                    </button>
-                </div>
-            </div>
-
-            <!-- Printable Shift Report Container -->
-            <div id="printable-shift-report" class="space-y-5">
-                <!-- Report Header Banner -->
-                <div class="bg-white p-5 rounded-2xl border border-slate-200/80 shadow-sm flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-                    <div>
-                        <h2 class="text-lg font-extrabold text-emerald-950" id="report-title-hotel">SKM ROOMS — Shift & Employee Billing Report</h2>
-                        <p class="text-xs text-slate-500 mt-0.5" id="report-subtitle">Showing cash, UPI/Card collections, refunds & billing breakdown by employee and duty shift</p>
-                    </div>
-                    <div class="text-left sm:text-right text-xs">
-                        <span class="px-2.5 py-1 rounded-lg bg-emerald-50 text-emerald-800 font-bold border border-emerald-200" id="report-scope-badge">Today's Shift Summary</span>
-                    </div>
-                </div>
-
-                <!-- Employee + Shift Summary Cards (Cash vs UPI/Card vs Refunds) -->
-                <div id="shift-employee-cards" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
-                    <!-- Populated via JS -->
-                </div>
-
-                <!-- Shift Handover / Cash Drawer Tally Section -->
-                <div class="bg-white p-5 rounded-2xl border border-amber-200/90 shadow-sm space-y-4">
-                    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-slate-100 pb-3">
-                        <div>
-                            <h3 class="text-sm font-extrabold text-slate-900 flex items-center gap-2">
-                                <i data-lucide="wallet" class="w-4 h-4 text-amber-600"></i>
-                                Shift Handover & Cash Drawer Tally
-                            </h3>
-                            <p class="text-xs text-slate-500">Verify physical cash in drawer against system-recorded net cash for the current shift handover.</p>
+                    <!-- Active Role Badge & Header Actions -->
+                    <div class="flex flex-wrap items-center gap-2 sm:gap-2.5 self-start lg:self-center">
+                        <div class="hidden xl:flex flex-col text-right mr-1 border-r border-emerald-700/60 pr-3">
+                            <span class="text-xs text-emerald-300 font-medium" id="live-clock"></span>
+                            <span class="text-[11px] text-emerald-200/70" id="header-phone-display">Ph: +91 63856 00986</span>
                         </div>
-                        <span class="text-xs font-semibold text-emerald-800 bg-emerald-50 px-2.5 py-1 rounded-lg border border-emerald-200" id="tally-active-shift-label">
-                            Duty: Morning Shift
-                        </span>
-                    </div>
 
-                    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3 items-end no-print">
-                        <div>
-                            <label class="block text-[11px] font-semibold text-slate-600 mb-1">Handover Shift</label>
-                            <select id="tally-shift-select" onchange="updateCashTallyCalculation()" class="w-full px-3 py-2 text-xs border border-slate-300 rounded-xl bg-white font-semibold">
-                                <option value="Morning Shift">Morning Shift</option>
-                                <option value="Evening Shift">Evening Shift</option>
-                                <option value="Night Shift">Night Shift</option>
-                            </select>
-                        </div>
-                        <div class="bg-slate-50 p-2.5 rounded-xl border border-slate-200">
-                            <span class="block text-[10px] font-bold uppercase text-slate-400">System Expected Cash</span>
-                            <span class="text-base font-extrabold font-mono text-slate-900" id="tally-expected-cash">₹0</span>
-                        </div>
-                        <div>
-                            <label class="block text-[11px] font-semibold text-slate-600 mb-1">Physical Cash Counted (₹) *</label>
-                            <input type="number" id="tally-physical-cash" min="0" placeholder="Enter drawer cash" oninput="updateCashTallyCalculation()" class="w-full px-3 py-2 text-sm border border-slate-300 rounded-xl font-mono font-bold focus:ring-2 focus:ring-emerald-500 outline-none">
-                        </div>
-                        <div class="bg-slate-50 p-2.5 rounded-xl border border-slate-200">
-                            <span class="block text-[10px] font-bold uppercase text-slate-400">Drawer Variance</span>
-                            <span class="text-base font-extrabold font-mono text-slate-500" id="tally-variance">₹0 (Balanced)</span>
-                        </div>
-                        <div>
-                            <button type="button" onclick="saveShiftHandover()" class="w-full py-2.5 px-3 bg-amber-500 hover:bg-amber-600 text-emerald-950 text-xs font-extrabold rounded-xl shadow-xs flex items-center justify-center gap-1.5 transition cursor-pointer">
-                                <i data-lucide="check-square" class="w-4 h-4"></i> Submit Handover
+                        <!-- Online Booking Portal Quick Launch & Share Group -->
+                        <div class="flex items-center bg-emerald-950/75 border border-emerald-600/60 rounded-xl p-0.5 shadow-xs">
+                            <button onclick="openOnlineBookingPortal(false)" class="px-2.5 py-1.5 rounded-lg text-xs font-bold text-amber-300 hover:bg-emerald-800/80 flex items-center gap-1.5 transition cursor-pointer" title="Open Guest-Facing Online Booking Page">
+                                <i data-lucide="globe" class="w-3.5 h-3.5 text-amber-400"></i>
+                                <span>Online Portal</span>
+                            </button>
+                            <button onclick="copyOnlineBookingLink()" class="px-2 py-1.5 rounded-lg text-xs text-emerald-200 hover:text-white hover:bg-emerald-800/80 transition cursor-pointer" title="Copy Online Booking Link">
+                                <i data-lucide="link" class="w-3.5 h-3.5"></i>
+                            </button>
+                            <button onclick="shareOnlineBookingLinkWhatsApp()" class="px-2 py-1.5 rounded-lg text-xs text-[#25D366] hover:bg-emerald-800/80 transition cursor-pointer" title="Share Online Booking Link via WhatsApp">
+                                <i data-lucide="share-2" class="w-3.5 h-3.5"></i>
                             </button>
                         </div>
+
+                        <!-- Active User & Shift Pill (Click to Switch User/Role) -->
+                        <button onclick="openRoleSwitcherModal()" id="active-user-badge" class="bg-emerald-950/80 hover:bg-emerald-950 border border-emerald-600/70 px-3 py-1.5 rounded-xl text-left flex items-center gap-2.5 transition cursor-pointer shadow-xs" title="Click to Switch Role / Employee / Shift">
+                            <div id="user-role-icon-wrap" class="w-7 h-7 rounded-lg bg-amber-400 text-emerald-950 flex items-center justify-center shrink-0">
+                                <i data-lucide="shield-check" class="w-4 h-4"></i>
+                            </div>
+                            <div class="leading-tight">
+                                <div class="flex items-center gap-1.5">
+                                    <span class="text-xs font-bold text-white" id="header-user-name">Admin</span>
+                                    <span id="header-role-tag" class="text-[10px] font-extrabold uppercase px-1.5 py-0.2 rounded bg-amber-400 text-emerald-950">ADMIN</span>
+                                </div>
+                                <div class="text-[10px] text-emerald-300 flex items-center gap-1" id="header-shift-display">
+                                    <span>Morning Shift</span> • <span class="underline">Switch</span>
+                                </div>
+                            </div>
+                        </button>
+
+                        <button onclick="openNewBookingModal()" class="bg-amber-400 hover:bg-amber-300 text-emerald-950 font-semibold px-3.5 py-2 rounded-xl text-sm flex items-center gap-1.5 shadow-sm transition cursor-pointer">
+                            <i data-lucide="plus-circle" class="w-4 h-4"></i>
+                            <span>New Check-In</span>
+                        </button>
+
+                        <!-- Admin-Only Staff & Settings Buttons -->
+                        <button onclick="openStaffModal()" id="btn-header-staff" class="bg-emerald-800/90 hover:bg-emerald-700 text-white border border-emerald-600 px-3 py-2 rounded-xl text-sm flex items-center gap-1.5 transition cursor-pointer" title="Manage Employees & Shifts (Admin Only)">
+                            <i data-lucide="user-cog" class="w-4 h-4 text-amber-300"></i>
+                            <span class="hidden sm:inline">Staff</span>
+                        </button>
+
+                        <button onclick="openSettingsModal()" id="btn-header-settings" class="bg-emerald-800/80 hover:bg-emerald-700 text-white border border-emerald-700 px-3 py-2 rounded-xl text-sm flex items-center gap-1.5 transition cursor-pointer" title="Property, Security & JSON Backup Settings">
+                            <i data-lucide="settings" class="w-4 h-4"></i>
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Navigation Tabs -->
+            <div class="bg-emerald-950/60 border-t border-emerald-800/60">
+                <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex overflow-x-auto gap-1 sm:gap-2 py-1.5">
+                    <button onclick="switchTab('dashboard')" id="tab-dashboard" class="nav-tab px-4 py-2 rounded-lg text-sm font-medium flex items-center gap-2 transition whitespace-nowrap bg-white text-emerald-950 shadow-sm">
+                        <i data-lucide="layout-grid" class="w-4 h-4"></i>
+                        Live Room Status
+                    </button>
+                    <button onclick="switchTab('onlinerequests')" id="tab-onlinerequests" class="nav-tab px-4 py-2 rounded-lg text-sm font-medium flex items-center gap-2 transition whitespace-nowrap text-emerald-100 hover:bg-emerald-800/60">
+                        <i data-lucide="globe" class="w-4 h-4 text-amber-300"></i>
+                        <span>Online Bookings</span>
+                        <span id="online-pending-badge" class="hidden px-2 py-0.2 text-[11px] font-extrabold rounded-full bg-amber-400 text-emerald-950 shadow-xs">0</span>
+                    </button>
+                    <button onclick="switchTab('bookings')" id="tab-bookings" class="nav-tab px-4 py-2 rounded-lg text-sm font-medium flex items-center gap-2 transition whitespace-nowrap text-emerald-100 hover:bg-emerald-800/60">
+                        <i data-lucide="receipt" class="w-4 h-4"></i>
+                        <span id="tab-bookings-label">Bookings & Billing Ledger</span>
+                    </button>
+                    <button onclick="switchTab('shiftreport')" id="tab-shiftreport" class="nav-tab px-4 py-2 rounded-lg text-sm font-medium flex items-center gap-2 transition whitespace-nowrap text-emerald-100 hover:bg-emerald-800/60">
+                        <i data-lucide="clipboard-list" class="w-4 h-4"></i>
+                        Shift Report & Cash Tally
+                    </button>
+                    <button onclick="switchTab('quickbill')" id="tab-quickbill" class="nav-tab px-4 py-2 rounded-lg text-sm font-medium flex items-center gap-2 transition whitespace-nowrap text-emerald-100 hover:bg-emerald-800/60">
+                        <i data-lucide="calculator" class="w-4 h-4"></i>
+                        Walk-In / Quick Invoice
+                    </button>
+                    <button onclick="switchTab('auditlog')" id="tab-auditlog" class="nav-tab hidden px-4 py-2 rounded-lg text-sm font-medium flex items-center gap-2 transition whitespace-nowrap text-amber-200 hover:bg-emerald-800/60">
+                        <i data-lucide="history" class="w-4 h-4 text-amber-300"></i>
+                        Audit Log (Admin)
+                    </button>
+                </div>
+            </div>
+        </header>
+
+        <!-- Main Content Container -->
+        <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6">
+
+            <!-- Role Access Notice Banner for Employees -->
+            <div id="employee-access-banner" class="hidden mb-5 bg-amber-50 border border-amber-200 rounded-2xl px-4 py-3 flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-xs text-amber-900">
+                <div class="flex items-center gap-2">
+                    <i data-lucide="lock" class="w-4 h-4 text-amber-600 shrink-0"></i>
+                    <span>
+                        <strong>Employee Mode (<span id="banner-emp-name">Staff</span> — <span id="banner-emp-shift">Shift</span>):</strong>
+                        You have access to <strong>Today's Billed</strong>, <strong>Online Bookings Queue</strong>, and <strong>Unfinished / Pending Bills</strong>. Settled bills are locked; full bill history, totals, editing, deletion, audit log & backups require <strong>Admin</strong> login.
+                    </span>
+                </div>
+                <button onclick="openRoleSwitcherModal('admin')" class="self-start sm:self-center shrink-0 px-3 py-1.5 bg-amber-600 hover:bg-amber-700 text-white font-semibold rounded-lg transition cursor-pointer">
+                    Admin Login
+                </button>
+            </div>
+
+            <!-- KPI Summary Strip (Adapts dynamically for Admin vs Employee) -->
+            <section class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3 sm:gap-4 mb-6">
+                <div class="bg-white p-4 rounded-2xl border border-slate-200/80 shadow-sm flex items-center justify-between">
+                    <div>
+                        <p class="text-xs font-medium text-slate-500 uppercase tracking-wider">Total Rooms</p>
+                        <p class="text-2xl font-bold text-slate-800 mt-1" id="kpi-total">0</p>
+                    </div>
+                    <div class="w-10 h-10 rounded-xl bg-slate-100 text-slate-600 flex items-center justify-center">
+                        <i data-lucide="door-closed" class="w-5 h-5"></i>
+                    </div>
+                </div>
+
+                <div class="bg-white p-4 rounded-2xl border border-emerald-200/80 shadow-sm flex items-center justify-between">
+                    <div>
+                        <p class="text-xs font-medium text-emerald-600 uppercase tracking-wider">Available Now</p>
+                        <p class="text-2xl font-bold text-emerald-700 mt-1" id="kpi-available">0</p>
+                    </div>
+                    <div class="w-10 h-10 rounded-xl bg-emerald-50 text-emerald-600 flex items-center justify-center">
+                        <i data-lucide="check-circle-2" class="w-5 h-5"></i>
+                    </div>
+                </div>
+
+                <div class="bg-white p-4 rounded-2xl border border-rose-200/80 shadow-sm flex items-center justify-between">
+                    <div>
+                        <p class="text-xs font-medium text-rose-600 uppercase tracking-wider">Occupied</p>
+                        <p class="text-2xl font-bold text-rose-700 mt-1" id="kpi-occupied">0</p>
+                    </div>
+                    <div class="w-10 h-10 rounded-xl bg-rose-50 text-rose-600 flex items-center justify-center">
+                        <i data-lucide="users" class="w-5 h-5"></i>
+                    </div>
+                </div>
+
+                <!-- 4th KPI: Pending/Unfinished Bills for Employee OR Cleaning/Maint for Admin -->
+                <div class="bg-white p-4 rounded-2xl border border-amber-200/80 shadow-sm flex items-center justify-between">
+                    <div>
+                        <p class="text-xs font-medium text-amber-600 uppercase tracking-wider" id="kpi-fourth-label">Cleaning / Maint.</p>
+                        <p class="text-2xl font-bold text-amber-700 mt-1" id="kpi-fourth-val">0</p>
+                    </div>
+                    <div class="w-10 h-10 rounded-xl bg-amber-50 text-amber-600 flex items-center justify-center">
+                        <i data-lucide="clock" class="w-5 h-5"></i>
+                    </div>
+                </div>
+
+                <!-- 5th KPI: All-Time Revenue (Admin Only) OR Today's Billed Amount (Employee) -->
+                <div class="bg-white p-4 rounded-2xl border border-teal-200/80 shadow-sm flex items-center justify-between col-span-2 sm:col-span-1">
+                    <div>
+                        <p class="text-xs font-medium text-teal-700 uppercase tracking-wider" id="kpi-revenue-label">All-Time Revenue</p>
+                        <p class="text-2xl font-bold text-teal-800 mt-1 font-mono" id="kpi-revenue">₹0</p>
+                        <p class="text-[10px] text-slate-400 mt-0.5" id="kpi-revenue-sub">Admin Total Ledger</p>
+                    </div>
+                    <div class="w-10 h-10 rounded-xl bg-teal-50 text-teal-700 flex items-center justify-center">
+                        <i data-lucide="indian-rupee" class="w-5 h-5"></i>
+                    </div>
+                </div>
+            </section>
+
+            <!-- ================================================================= -->
+            <!-- TAB 1: LIVE ROOM STATUS DASHBOARD                                 -->
+            <!-- ================================================================= -->
+            <div id="view-dashboard" class="space-y-6">
+                <div class="bg-white p-4 rounded-2xl border border-slate-200/80 shadow-sm flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                    <div class="flex flex-wrap items-center gap-2">
+                        <span class="text-xs font-semibold text-slate-500 uppercase mr-1">Filter:</span>
+                        <button onclick="filterRooms('ALL')" class="room-filter-btn active px-3 py-1.5 rounded-lg text-xs font-semibold bg-slate-800 text-white transition" data-filter="ALL">All Rooms</button>
+                        <button onclick="filterRooms('Available')" class="room-filter-btn px-3 py-1.5 rounded-lg text-xs font-semibold bg-emerald-50 text-emerald-700 hover:bg-emerald-100 transition" data-filter="Available">Available</button>
+                        <button onclick="filterRooms('Occupied')" class="room-filter-btn px-3 py-1.5 rounded-lg text-xs font-semibold bg-rose-50 text-rose-700 hover:bg-rose-100 transition" data-filter="Occupied">Occupied</button>
+                        <button onclick="filterRooms('Cleaning')" class="room-filter-btn px-3 py-1.5 rounded-lg text-xs font-semibold bg-amber-50 text-amber-700 hover:bg-amber-100 transition" data-filter="Cleaning">Cleaning</button>
+                        <button onclick="filterRooms('Reserved')" class="room-filter-btn px-3 py-1.5 rounded-lg text-xs font-semibold bg-blue-50 text-blue-700 hover:bg-blue-100 transition" data-filter="Reserved">Reserved</button>
                     </div>
 
-                    <div class="no-print">
-                        <input type="text" id="tally-remarks" placeholder="Handover remarks (e.g., ₹500 notes count, pending room keys, wake-up call notes for next shift)..." class="w-full px-3 py-2 text-xs border border-slate-200 rounded-xl focus:ring-2 focus:ring-emerald-500 outline-none">
+                    <div class="flex items-center gap-2" id="admin-add-room-wrapper">
+                        <button onclick="openAddRoomModal()" class="text-xs font-semibold text-emerald-700 hover:text-emerald-800 bg-emerald-50 hover:bg-emerald-100 px-3 py-2 rounded-xl flex items-center gap-1.5 transition">
+                            <i data-lucide="plus" class="w-3.5 h-3.5"></i> Add New Room
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Room Cards Grid -->
+                <div id="rooms-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4">
+                    <!-- Populated dynamically via JS -->
+                </div>
+            </div>
+
+            <!-- ================================================================= -->
+            <!-- TAB 1B: ONLINE BOOKINGS QUEUE & APPROVAL DESK                     -->
+            <!-- ================================================================= -->
+            <div id="view-onlinerequests" class="hidden space-y-5">
+                <!-- Shareable Online Booking Link Bar -->
+                <div class="bg-gradient-to-r from-emerald-900 to-teal-900 text-white p-4 sm:p-5 rounded-2xl shadow-sm flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+                    <div class="space-y-1">
+                        <div class="flex items-center gap-2">
+                            <span class="px-2 py-0.5 text-[10px] font-extrabold uppercase tracking-wider bg-amber-400 text-emerald-950 rounded-full">Public Guest Portal</span>
+                            <h2 class="text-base sm:text-lg font-extrabold">Online Guest Room Reservation Link</h2>
+                        </div>
+                        <p class="text-xs text-emerald-100/90">Share this direct booking link with travelers heading to Kodaikanal / Ganguvarpatti so they can reserve rooms online.</p>
+                    </div>
+                    <div class="flex flex-wrap items-center gap-2">
+                        <button onclick="openOnlineBookingPortal(false)" class="px-3.5 py-2 bg-amber-400 hover:bg-amber-300 text-emerald-950 text-xs font-extrabold rounded-xl flex items-center gap-1.5 shadow-xs transition cursor-pointer">
+                            <i data-lucide="external-link" class="w-3.5 h-3.5"></i> Preview Guest Portal
+                        </button>
+                        <button onclick="copyOnlineBookingLink()" class="px-3.5 py-2 bg-emerald-800 hover:bg-emerald-700 text-white border border-emerald-600 text-xs font-bold rounded-xl flex items-center gap-1.5 transition cursor-pointer">
+                            <i data-lucide="copy" class="w-3.5 h-3.5"></i> Copy Link
+                        </button>
+                        <button onclick="shareOnlineBookingLinkWhatsApp()" class="px-3.5 py-2 bg-[#25D366] hover:bg-[#20bd5a] text-white text-xs font-bold rounded-xl flex items-center gap-1.5 shadow-xs transition cursor-pointer">
+                            <i data-lucide="message-circle" class="w-3.5 h-3.5"></i> Send on WhatsApp
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Filter Bar for Online Requests -->
+                <div class="bg-white p-4 rounded-2xl border border-slate-200/80 shadow-sm flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                    <div class="flex flex-wrap items-center gap-2">
+                        <span class="text-xs font-bold uppercase text-slate-500 mr-1">Queue Filter:</span>
+                        <button onclick="filterOnlineRequests('Pending')" class="online-req-filter px-3 py-1.5 rounded-xl text-xs font-bold bg-amber-500 text-emerald-950 transition" data-status="Pending">Pending Review</button>
+                        <button onclick="filterOnlineRequests('Approved')" class="online-req-filter px-3 py-1.5 rounded-xl text-xs font-bold bg-slate-100 text-slate-700 hover:bg-slate-200 transition" data-status="Approved">Approved & Assigned</button>
+                        <button onclick="filterOnlineRequests('Rejected')" class="online-req-filter px-3 py-1.5 rounded-xl text-xs font-bold bg-slate-100 text-slate-700 hover:bg-slate-200 transition" data-status="Rejected">Rejected / Cancelled</button>
+                        <button onclick="filterOnlineRequests('ALL')" class="online-req-filter px-3 py-1.5 rounded-xl text-xs font-bold bg-slate-100 text-slate-700 hover:bg-slate-200 transition" data-status="ALL">All Web Requests</button>
+                    </div>
+                    <div class="text-xs text-slate-500 font-medium" id="online-requests-summary-text">
+                        Showing online booking requests
+                    </div>
+                </div>
+
+                <!-- Online Requests Cards Container -->
+                <div id="online-requests-grid" class="grid grid-cols-1 lg:grid-cols-2 gap-4">
+                    <!-- Populated via JS -->
+                </div>
+            </div>
+
+            <!-- ================================================================= -->
+            <!-- TAB 2: BOOKINGS & BILLING LEDGER (ROLE-FILTERED)                  -->
+            <!-- ================================================================= -->
+            <div id="view-bookings" class="hidden space-y-4">
+                <!-- Role Scope Alert for Ledger -->
+                <div id="ledger-scope-notice" class="bg-slate-900 text-white px-4 py-3 rounded-2xl flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-xs">
+                    <div class="flex items-center gap-2">
+                        <i data-lucide="info" class="w-4 h-4 text-amber-400 shrink-0"></i>
+                        <span id="ledger-scope-text">Admin View: Showing complete bill history across all dates & shifts.</span>
+                    </div>
+                    <div id="ledger-admin-totals" class="font-mono text-amber-300 font-semibold">
+                        <!-- Populated via JS -->
+                    </div>
+                </div>
+
+                <div class="bg-white p-4 rounded-2xl border border-slate-200/80 shadow-sm flex flex-col md:flex-row md:items-center justify-between gap-4">
+                    <div class="flex flex-col sm:flex-row gap-3 flex-1">
+                        <div class="relative flex-1 max-w-md">
+                            <i data-lucide="search" class="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2"></i>
+                            <input type="text" id="booking-search" onkeyup="renderBookingsTable()" placeholder="Search guest name, phone, room no, staff, invoice #..." class="w-full pl-10 pr-4 py-2 text-sm border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-emerald-500">
+                        </div>
+                        <select id="booking-status-filter" onchange="renderBookingsTable()" class="px-3.5 py-2 text-sm border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-emerald-500 bg-white">
+                            <option value="ALL">All Visible Bills</option>
+                            <option value="Active">Checked-In (Active)</option>
+                            <option value="Reserved">Advance Reserved</option>
+                            <option value="PendingBalance">Unfinished / Balance Due</option>
+                            <option value="Checked-Out">Checked-Out / Settled</option>
+                        </select>
                     </div>
 
-                    <!-- Saved Shift Handover Records Table -->
-                    <div class="pt-2">
-                        <h4 class="text-[11px] font-bold uppercase tracking-wider text-slate-500 mb-2">Recent Shift Handover Logs</h4>
-                        <div class="overflow-x-auto border border-slate-200 rounded-xl">
+                    <div class="flex items-center gap-2" id="admin-export-wrapper">
+                        <button onclick="exportToCSV()" class="bg-emerald-700 hover:bg-emerald-800 text-white text-xs font-semibold px-4 py-2.5 rounded-xl flex items-center gap-1.5 shadow-sm transition">
+                            <i data-lucide="download" class="w-4 h-4"></i>
+                            Export All History (CSV)
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Bookings Table -->
+                <div class="bg-white rounded-2xl border border-slate-200/80 shadow-sm overflow-hidden">
+                    <div class="overflow-x-auto">
+                        <table class="w-full text-left border-collapse">
+                            <thead>
+                                <tr class="bg-slate-50 border-b border-slate-200 text-[11px] font-bold uppercase tracking-wider text-slate-500">
+                                    <th class="py-3.5 px-4">Invoice / Room</th>
+                                    <th class="py-3.5 px-4">Guest & Transit</th>
+                                    <th class="py-3.5 px-4">Stay Plan</th>
+                                    <th class="py-3.5 px-4">Billed By & Shift</th>
+                                    <th class="py-3.5 px-4 text-right">Total Bill</th>
+                                    <th class="py-3.5 px-4 text-right">Balance Due</th>
+                                    <th class="py-3.5 px-4 text-center">Status</th>
+                                    <th class="py-3.5 px-4 text-right">Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody id="bookings-table-body" class="divide-y divide-slate-100 text-sm">
+                                <!-- Populated dynamically -->
+                            </tbody>
+                        </table>
+                    </div>
+                    <div id="empty-bookings-state" class="hidden py-12 text-center">
+                        <i data-lucide="folder-open" class="w-10 h-10 text-slate-300 mx-auto mb-2"></i>
+                        <p class="text-slate-500 font-medium">No booking records found matching your current role view & filter.</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- ================================================================= -->
+            <!-- TAB 3: SHIFT-WISE REPORT & CASH DRAWER HANDOVER TALLY             -->
+            <!-- ================================================================= -->
+            <div id="view-shiftreport" class="hidden space-y-5">
+                <!-- Filter Controls -->
+                <div class="bg-white p-4 rounded-2xl border border-slate-200/80 shadow-sm flex flex-col lg:flex-row lg:items-center justify-between gap-4 no-print">
+                    <div class="flex flex-wrap items-center gap-3">
+                        <div>
+                            <label class="block text-[10px] font-bold uppercase text-slate-400 mb-1">Report Date</label>
+                            <div class="flex items-center gap-1.5">
+                                <input type="date" id="report-date-filter" onchange="renderShiftReport()" class="px-3 py-1.5 text-sm border border-slate-200 rounded-xl bg-white focus:ring-2 focus:ring-emerald-500 outline-none">
+                                <button onclick="setReportDateToday()" class="px-2.5 py-1.5 text-xs font-semibold bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-xl transition">Today</button>
+                                <button onclick="setReportDateAll()" id="btn-report-all-dates" class="px-2.5 py-1.5 text-xs font-semibold bg-amber-50 hover:bg-amber-100 text-amber-800 border border-amber-200 rounded-xl transition">All Dates (Admin)</button>
+                            </div>
+                        </div>
+
+                        <div>
+                            <label class="block text-[10px] font-bold uppercase text-slate-400 mb-1">Shift Filter</label>
+                            <select id="report-shift-filter" onchange="renderShiftReport()" class="px-3 py-1.5 text-sm border border-slate-200 rounded-xl bg-white focus:ring-2 focus:ring-emerald-500 outline-none">
+                                <option value="ALL">All Shifts</option>
+                                <option value="Morning Shift">Morning Shift (6 AM - 2 PM)</option>
+                                <option value="Evening Shift">Evening Shift (2 PM - 10 PM)</option>
+                                <option value="Night Shift">Night Shift (10 PM - 6 AM)</option>
+                            </select>
+                        </div>
+
+                        <div>
+                            <label class="block text-[10px] font-bold uppercase text-slate-400 mb-1">Employee / Staff</label>
+                            <select id="report-employee-filter" onchange="renderShiftReport()" class="px-3 py-1.5 text-sm border border-slate-200 rounded-xl bg-white focus:ring-2 focus:ring-emerald-500 outline-none">
+                                <option value="ALL">All Staff Members</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <div class="flex items-center gap-2 self-end lg:self-center">
+                        <button onclick="printShiftReport()" class="bg-slate-800 hover:bg-slate-900 text-white text-xs font-semibold px-4 py-2.5 rounded-xl flex items-center gap-1.5 shadow-sm transition cursor-pointer">
+                            <i data-lucide="printer" class="w-4 h-4"></i>
+                            Print Shift Handover Report
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Printable Shift Report Container -->
+                <div id="printable-shift-report" class="space-y-5">
+                    <!-- Report Header Banner -->
+                    <div class="bg-white p-5 rounded-2xl border border-slate-200/80 shadow-sm flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                        <div>
+                            <h2 class="text-lg font-extrabold text-emerald-950" id="report-title-hotel">SKM ROOMS — Shift & Employee Billing Report</h2>
+                            <p class="text-xs text-slate-500 mt-0.5" id="report-subtitle">Showing cash, UPI/Card collections, refunds & billing breakdown by employee and duty shift</p>
+                        </div>
+                        <div class="text-left sm:text-right text-xs">
+                            <span class="px-2.5 py-1 rounded-lg bg-emerald-50 text-emerald-800 font-bold border border-emerald-200" id="report-scope-badge">Today's Shift Summary</span>
+                        </div>
+                    </div>
+
+                    <!-- Employee + Shift Summary Cards (Cash vs UPI/Card vs Refunds) -->
+                    <div id="shift-employee-cards" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+                        <!-- Populated via JS -->
+                    </div>
+
+                    <!-- Shift Handover / Cash Drawer Tally Section -->
+                    <div class="bg-white p-5 rounded-2xl border border-amber-200/90 shadow-sm space-y-4">
+                        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-slate-100 pb-3">
+                            <div>
+                                <h3 class="text-sm font-extrabold text-slate-900 flex items-center gap-2">
+                                    <i data-lucide="wallet" class="w-4 h-4 text-amber-600"></i>
+                                    Shift Handover & Cash Drawer Tally
+                                </h3>
+                                <p class="text-xs text-slate-500">Verify physical cash in drawer against system-recorded net cash for the current shift handover.</p>
+                            </div>
+                            <span class="text-xs font-semibold text-emerald-800 bg-emerald-50 px-2.5 py-1 rounded-lg border border-emerald-200" id="tally-active-shift-label">
+                                Duty: Morning Shift
+                            </span>
+                        </div>
+
+                        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3 items-end no-print">
+                            <div>
+                                <label class="block text-[11px] font-semibold text-slate-600 mb-1">Handover Shift</label>
+                                <select id="tally-shift-select" onchange="updateCashTallyCalculation()" class="w-full px-3 py-2 text-xs border border-slate-300 rounded-xl bg-white font-semibold">
+                                    <option value="Morning Shift">Morning Shift</option>
+                                    <option value="Evening Shift">Evening Shift</option>
+                                    <option value="Night Shift">Night Shift</option>
+                                </select>
+                            </div>
+                            <div class="bg-slate-50 p-2.5 rounded-xl border border-slate-200">
+                                <span class="block text-[10px] font-bold uppercase text-slate-400">System Expected Cash</span>
+                                <span class="text-base font-extrabold font-mono text-slate-900" id="tally-expected-cash">₹0</span>
+                            </div>
+                            <div>
+                                <label class="block text-[11px] font-semibold text-slate-600 mb-1">Physical Cash Counted (₹) *</label>
+                                <input type="number" id="tally-physical-cash" min="0" placeholder="Enter drawer cash" oninput="updateCashTallyCalculation()" class="w-full px-3 py-2 text-sm border border-slate-300 rounded-xl font-mono font-bold focus:ring-2 focus:ring-emerald-500 outline-none">
+                            </div>
+                            <div class="bg-slate-50 p-2.5 rounded-xl border border-slate-200">
+                                <span class="block text-[10px] font-bold uppercase text-slate-400">Drawer Variance</span>
+                                <span class="text-base font-extrabold font-mono text-slate-500" id="tally-variance">₹0 (Balanced)</span>
+                            </div>
+                            <div>
+                                <button type="button" onclick="saveShiftHandover()" class="w-full py-2.5 px-3 bg-amber-500 hover:bg-amber-600 text-emerald-950 text-xs font-extrabold rounded-xl shadow-xs flex items-center justify-center gap-1.5 transition cursor-pointer">
+                                    <i data-lucide="check-square" class="w-4 h-4"></i> Submit Handover
+                                </button>
+                            </div>
+                        </div>
+
+                        <div class="no-print">
+                            <input type="text" id="tally-remarks" placeholder="Handover remarks (e.g., ₹500 notes count, pending room keys, wake-up call notes for next shift)..." class="w-full px-3 py-2 text-xs border border-slate-200 rounded-xl focus:ring-2 focus:ring-emerald-500 outline-none">
+                        </div>
+
+                        <!-- Saved Shift Handover Records Table -->
+                        <div class="pt-2">
+                            <h4 class="text-[11px] font-bold uppercase tracking-wider text-slate-500 mb-2">Recent Shift Handover Logs</h4>
+                            <div class="overflow-x-auto border border-slate-200 rounded-xl">
+                                <table class="w-full text-left border-collapse text-xs">
+                                    <thead>
+                                        <tr class="bg-slate-50 border-b border-slate-200 text-[10px] font-bold uppercase text-slate-500">
+                                            <th class="py-2 px-3">Date & Time</th>
+                                            <th class="py-2 px-3">Shift & Staff</th>
+                                            <th class="py-2 px-3 text-right">System Cash</th>
+                                            <th class="py-2 px-3 text-right">Physical Cash</th>
+                                            <th class="py-2 px-3 text-right">Variance</th>
+                                            <th class="py-2 px-3">Remarks</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody id="shift-handover-tbody" class="divide-y divide-slate-100">
+                                        <!-- Populated via JS -->
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Detailed Shift-Wise Ledger Table -->
+                    <div class="bg-white rounded-2xl border border-slate-200/80 shadow-sm overflow-hidden">
+                        <div class="px-4 py-3 bg-slate-50 border-b border-slate-200 flex items-center justify-between">
+                            <h3 class="text-xs font-bold uppercase tracking-wider text-slate-600">Itemized Shift Billing Log</h3>
+                            <span class="text-xs font-mono font-bold text-slate-700" id="report-table-count">0 Bills</span>
+                        </div>
+                        <div class="overflow-x-auto">
                             <table class="w-full text-left border-collapse text-xs">
                                 <thead>
-                                    <tr class="bg-slate-50 border-b border-slate-200 text-[10px] font-bold uppercase text-slate-500">
-                                        <th class="py-2 px-3">Date & Time</th>
-                                        <th class="py-2 px-3">Shift & Staff</th>
-                                        <th class="py-2 px-3 text-right">System Cash</th>
-                                        <th class="py-2 px-3 text-right">Physical Cash</th>
-                                        <th class="py-2 px-3 text-right">Variance</th>
-                                        <th class="py-2 px-3">Remarks</th>
+                                    <tr class="bg-slate-50/70 border-b border-slate-200 text-[11px] font-bold uppercase text-slate-500">
+                                        <th class="py-3 px-4">Invoice / Date</th>
+                                        <th class="py-3 px-4">Room & Guest</th>
+                                        <th class="py-3 px-4">Employee Name</th>
+                                        <th class="py-3 px-4">Shift</th>
+                                        <th class="py-3 px-4 text-right">Billed Amt</th>
+                                        <th class="py-3 px-4 text-right">Net Collected</th>
+                                        <th class="py-3 px-4 text-right">Pending Due</th>
+                                        <th class="py-3 px-4 text-center">Status</th>
                                     </tr>
                                 </thead>
-                                <tbody id="shift-handover-tbody" class="divide-y divide-slate-100">
+                                <tbody id="shift-report-tbody" class="divide-y divide-slate-100">
                                     <!-- Populated via JS -->
                                 </tbody>
+                                <tfoot id="shift-report-tfoot" class="bg-emerald-50/70 font-bold text-slate-900 border-t-2 border-emerald-200">
+                                    <!-- Populated via JS -->
+                                </tfoot>
                             </table>
                         </div>
                     </div>
                 </div>
+            </div>
 
-                <!-- Detailed Shift-Wise Ledger Table -->
-                <div class="bg-white rounded-2xl border border-slate-200/80 shadow-sm overflow-hidden">
-                    <div class="px-4 py-3 bg-slate-50 border-b border-slate-200 flex items-center justify-between">
-                        <h3 class="text-xs font-bold uppercase tracking-wider text-slate-600">Itemized Shift Billing Log</h3>
-                        <span class="text-xs font-mono font-bold text-slate-700" id="report-table-count">0 Bills</span>
+            <!-- ================================================================= -->
+            <!-- TAB 4: WALK-IN / QUICK INVOICE CALCULATOR                         -->
+            <!-- ================================================================= -->
+            <div id="view-quickbill" class="hidden">
+                <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+                    <div class="lg:col-span-6 bg-white p-6 rounded-2xl border border-slate-200/80 shadow-sm space-y-4">
+                        <div class="border-b border-slate-100 pb-3">
+                            <h2 class="text-lg font-bold text-slate-800 flex items-center gap-2">
+                                <i data-lucide="file-spreadsheet" class="w-5 h-5 text-emerald-600"></i>
+                                Quick Estimate & Instant Bill Generator
+                            </h2>
+                            <p class="text-xs text-slate-500 mt-0.5">Generate an instant room tariff estimate or walk-in bill without creating a full room block.</p>
+                        </div>
+
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                            <div>
+                                <label class="block text-xs font-semibold text-slate-700 mb-1">Guest / Customer Name</label>
+                                <input type="text" id="qb-name" oninput="updateQuickBill()" value="Walk-in Guest" class="w-full px-3 py-2 text-sm border border-slate-200 rounded-xl focus:ring-2 focus:ring-emerald-500 outline-none">
+                            </div>
+                            <div>
+                                <label class="block text-xs font-semibold text-slate-700 mb-1">Mobile Number</label>
+                                <input type="text" id="qb-phone" oninput="updateQuickBill()" placeholder="+91 98765 43210" class="w-full px-3 py-2 text-sm border border-slate-200 rounded-xl focus:ring-2 focus:ring-emerald-500 outline-none">
+                            </div>
+                            <div>
+                                <label class="block text-xs font-semibold text-slate-700 mb-1">Room Category / No.</label>
+                                <input type="text" id="qb-room" oninput="updateQuickBill()" value="Deluxe AC (Room 201)" class="w-full px-3 py-2 text-sm border border-slate-200 rounded-xl focus:ring-2 focus:ring-emerald-500 outline-none">
+                            </div>
+                            <div>
+                                <label class="block text-xs font-semibold text-slate-700 mb-1">Tariff Per Night / Unit (₹)</label>
+                                <input type="number" id="qb-rate" oninput="updateQuickBill()" value="1600" min="0" class="w-full px-3 py-2 text-sm border border-slate-200 rounded-xl focus:ring-2 focus:ring-emerald-500 outline-none font-mono">
+                            </div>
+                            <div>
+                                <label class="block text-xs font-semibold text-slate-700 mb-1">Nights / Hours</label>
+                                <input type="number" id="qb-nights" oninput="updateQuickBill()" value="2" min="1" class="w-full px-3 py-2 text-sm border border-slate-200 rounded-xl focus:ring-2 focus:ring-emerald-500 outline-none font-mono">
+                            </div>
+                            <div>
+                                <label class="block text-xs font-semibold text-slate-700 mb-1">Extra Bed / Food / Cab (₹)</label>
+                                <input type="number" id="qb-extras" oninput="updateQuickBill()" value="350" min="0" class="w-full px-3 py-2 text-sm border border-slate-200 rounded-xl focus:ring-2 focus:ring-emerald-500 outline-none font-mono">
+                            </div>
+                            <div>
+                                <label class="block text-xs font-semibold text-slate-700 mb-1">Discount (₹)</label>
+                                <input type="number" id="qb-discount" oninput="updateQuickBill()" value="0" min="0" class="w-full px-3 py-2 text-sm border border-slate-200 rounded-xl focus:ring-2 focus:ring-emerald-500 outline-none font-mono">
+                            </div>
+                            <div>
+                                <label class="block text-xs font-semibold text-slate-700 mb-1">GST %</label>
+                                <select id="qb-gst" onchange="updateQuickBill()" class="w-full px-3 py-2 text-sm border border-slate-200 rounded-xl focus:ring-2 focus:ring-emerald-500 outline-none bg-white">
+                                    <option value="0">0% (Exempt / Non-GST)</option>
+                                    <option value="12" selected>12% GST</option>
+                                    <option value="18">18% GST</option>
+                                </select>
+                            </div>
+                        </div>
+
+                        <div class="pt-2 flex flex-wrap gap-2">
+                            <button onclick="printQuickBill()" class="bg-emerald-700 hover:bg-emerald-800 text-white text-sm font-semibold px-4 py-2.5 rounded-xl flex items-center gap-2 transition">
+                                <i data-lucide="printer" class="w-4 h-4"></i> Print Estimate / Bill
+                            </button>
+                            <button onclick="shareQuickBillWhatsApp()" class="bg-[#25D366] hover:bg-[#20bd5a] text-white text-sm font-semibold px-4 py-2.5 rounded-xl flex items-center gap-2 transition">
+                                <i data-lucide="message-circle" class="w-4 h-4"></i> Send on WhatsApp
+                            </button>
+                        </div>
                     </div>
+
+                    <div class="lg:col-span-6">
+                        <div id="quick-bill-preview" class="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm">
+                            <!-- Rendered via JS -->
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- ================================================================= -->
+            <!-- TAB 5: ADMIN ACTIVITY & AUDIT LOG (ADMIN ONLY)                    -->
+            <!-- ================================================================= -->
+            <div id="view-auditlog" class="hidden space-y-4">
+                <div class="bg-white p-4 rounded-2xl border border-slate-200/80 shadow-sm flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                    <div>
+                        <h2 class="text-base font-extrabold text-slate-900 flex items-center gap-2">
+                            <i data-lucide="shield-alert" class="w-5 h-5 text-amber-600"></i>
+                            Admin Activity & Audit Trail
+                        </h2>
+                        <p class="text-xs text-slate-500">Immutable record of check-ins, online reservations, split payments, refunds, bill edits, deletions, and shift handovers.</p>
+                    </div>
+                    <div class="flex items-center gap-2">
+                        <input type="text" id="audit-search" onkeyup="renderAuditLog()" placeholder="Filter by staff, action, invoice..." class="px-3 py-2 text-xs border border-slate-200 rounded-xl focus:ring-2 focus:ring-emerald-500 outline-none">
+                    </div>
+                </div>
+
+                <div class="bg-white rounded-2xl border border-slate-200/80 shadow-sm overflow-hidden">
                     <div class="overflow-x-auto">
                         <table class="w-full text-left border-collapse text-xs">
                             <thead>
-                                <tr class="bg-slate-50/70 border-b border-slate-200 text-[11px] font-bold uppercase text-slate-500">
-                                    <th class="py-3 px-4">Invoice / Date</th>
-                                    <th class="py-3 px-4">Room & Guest</th>
-                                    <th class="py-3 px-4">Employee Name</th>
-                                    <th class="py-3 px-4">Shift</th>
-                                    <th class="py-3 px-4 text-right">Billed Amt</th>
-                                    <th class="py-3 px-4 text-right">Net Collected</th>
-                                    <th class="py-3 px-4 text-right">Pending Due</th>
-                                    <th class="py-3 px-4 text-center">Status</th>
+                                <tr class="bg-slate-50 border-b border-slate-200 text-[11px] font-bold uppercase text-slate-500">
+                                    <th class="py-3 px-4">Timestamp</th>
+                                    <th class="py-3 px-4">Action Type</th>
+                                    <th class="py-3 px-4">Performed By</th>
+                                    <th class="py-3 px-4">Role & Shift</th>
+                                    <th class="py-3 px-4">Details</th>
                                 </tr>
                             </thead>
-                            <tbody id="shift-report-tbody" class="divide-y divide-slate-100">
+                            <tbody id="audit-log-tbody" class="divide-y divide-slate-100">
                                 <!-- Populated via JS -->
                             </tbody>
-                            <tfoot id="shift-report-tfoot" class="bg-emerald-50/70 font-bold text-slate-900 border-t-2 border-emerald-200">
-                                <!-- Populated via JS -->
-                            </tfoot>
                         </table>
                     </div>
                 </div>
             </div>
-        </div>
 
-        <!-- ================================================================= -->
-        <!-- TAB 4: WALK-IN / QUICK INVOICE CALCULATOR                         -->
-        <!-- ================================================================= -->
-        <div id="view-quickbill" class="hidden">
-            <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
-                <div class="lg:col-span-6 bg-white p-6 rounded-2xl border border-slate-200/80 shadow-sm space-y-4">
-                    <div class="border-b border-slate-100 pb-3">
-                        <h2 class="text-lg font-bold text-slate-800 flex items-center gap-2">
-                            <i data-lucide="file-spreadsheet" class="w-5 h-5 text-emerald-600"></i>
-                            Quick Estimate & Instant Bill Generator
+        </main>
+
+        <!-- Footer -->
+        <footer class="bg-white border-t border-slate-200 py-4 mt-8 no-print">
+            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row items-center justify-between text-xs text-slate-500 gap-2">
+                <p>© 2026 <strong class="text-slate-700">SKM ROOMS</strong> — Kodaikanal Main Road, Ganguvarpatti (Genguvarpatti), Theni District, TN - 625203</p>
+                <p class="flex items-center gap-1">
+                    <i data-lucide="shield-check" class="w-3.5 h-3.5 text-emerald-600"></i>
+                    Online Booking Portal, Role-Based Access & Shift Audit Enabled
+                </p>
+            </div>
+        </footer>
+    </div>
+
+    <!-- ===================================================================== -->
+    <!-- GUEST-FACING ONLINE ROOM RESERVATION PORTAL VIEW                      -->
+    <!-- ===================================================================== -->
+    <div id="online-portal-shell" class="hidden min-h-screen flex flex-col bg-slate-50">
+        <!-- Guest Portal Hero Header -->
+        <header class="bg-gradient-to-br from-emerald-950 via-emerald-900 to-teal-900 text-white shadow-xl">
+            <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-4 sm:py-6">
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-emerald-800/70 pb-4">
+                    <div class="flex items-center gap-3.5">
+                        <div class="bg-amber-400 text-emerald-950 p-2.5 rounded-2xl shadow-md shrink-0">
+                            <i data-lucide="building-2" class="w-7 h-7 stroke-[2.2]"></i>
+                        </div>
+                        <div>
+                            <div class="flex items-center gap-2 flex-wrap">
+                                <h1 class="text-xl sm:text-2xl font-extrabold tracking-tight" id="portal-hotel-name">SKM ROOMS</h1>
+                                <span class="px-2.5 py-0.5 text-[10px] font-extrabold uppercase tracking-wider bg-amber-400 text-emerald-950 rounded-full">
+                                    Official Online Reservation
+                                </span>
+                            </div>
+                            <p class="text-xs sm:text-sm text-emerald-100/90 flex items-center gap-1.5 mt-1">
+                                <i data-lucide="map-pin" class="w-3.5 h-3.5 text-amber-400 shrink-0"></i>
+                                <span id="portal-hotel-address">Kodaikanal Main Road, Ganguvarpatti (Genguvarpatti), Theni District, Tamil Nadu - 625203</span>
+                            </p>
+                        </div>
+                    </div>
+
+                    <div class="flex flex-wrap items-center gap-2 self-start sm:self-center">
+                        <a id="portal-call-btn" href="tel:+916385600986" class="px-3.5 py-2 bg-emerald-800/90 hover:bg-emerald-700 border border-emerald-600 text-white text-xs font-bold rounded-xl flex items-center gap-1.5 transition">
+                            <i data-lucide="phone-call" class="w-3.5 h-3.5 text-amber-400"></i>
+                            <span id="portal-phone-text">+91 63856 00986</span>
+                        </a>
+                        <button id="btn-back-to-desk" onclick="exitOnlineBookingPortal()" class="px-3.5 py-2 bg-white/10 hover:bg-white/20 border border-white/20 text-white text-xs font-bold rounded-xl flex items-center gap-1.5 transition cursor-pointer">
+                            <i data-lucide="arrow-left" class="w-3.5 h-3.5"></i>
+                            <span>Back to Staff Desk</span>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Hero Banner Highlights -->
+                <div class="pt-5 pb-2 grid grid-cols-1 lg:grid-cols-12 gap-4 items-center">
+                    <div class="lg:col-span-8 space-y-2">
+                        <h2 class="text-2xl sm:text-3xl font-extrabold tracking-tight text-white leading-tight">
+                            Comfortable Stay on the Gateway to <span class="text-amber-300">Kodaikanal Hills</span>
                         </h2>
-                        <p class="text-xs text-slate-500 mt-0.5">Generate an instant room tariff estimate or walk-in bill without creating a full room block.</p>
+                        <p class="text-xs sm:text-sm text-emerald-100/90 max-w-2xl">
+                            Clean AC & Non-AC Rooms, Family Suites, and Day-Use Freshen-Up stays right on Kodaikanal Main Road, Ganguvarpatti. Instant reservation confirmation with zero broker fees.
+                        </p>
                     </div>
-
-                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                        <div>
-                            <label class="block text-xs font-semibold text-slate-700 mb-1">Guest / Customer Name</label>
-                            <input type="text" id="qb-name" oninput="updateQuickBill()" value="Walk-in Guest" class="w-full px-3 py-2 text-sm border border-slate-200 rounded-xl focus:ring-2 focus:ring-emerald-500 outline-none">
-                        </div>
-                        <div>
-                            <label class="block text-xs font-semibold text-slate-700 mb-1">Mobile Number</label>
-                            <input type="text" id="qb-phone" oninput="updateQuickBill()" placeholder="+91 98765 43210" class="w-full px-3 py-2 text-sm border border-slate-200 rounded-xl focus:ring-2 focus:ring-emerald-500 outline-none">
-                        </div>
-                        <div>
-                            <label class="block text-xs font-semibold text-slate-700 mb-1">Room Category / No.</label>
-                            <input type="text" id="qb-room" oninput="updateQuickBill()" value="Deluxe AC (Room 201)" class="w-full px-3 py-2 text-sm border border-slate-200 rounded-xl focus:ring-2 focus:ring-emerald-500 outline-none">
-                        </div>
-                        <div>
-                            <label class="block text-xs font-semibold text-slate-700 mb-1">Tariff Per Night / Unit (₹)</label>
-                            <input type="number" id="qb-rate" oninput="updateQuickBill()" value="1600" min="0" class="w-full px-3 py-2 text-sm border border-slate-200 rounded-xl focus:ring-2 focus:ring-emerald-500 outline-none font-mono">
-                        </div>
-                        <div>
-                            <label class="block text-xs font-semibold text-slate-700 mb-1">Nights / Hours</label>
-                            <input type="number" id="qb-nights" oninput="updateQuickBill()" value="2" min="1" class="w-full px-3 py-2 text-sm border border-slate-200 rounded-xl focus:ring-2 focus:ring-emerald-500 outline-none font-mono">
-                        </div>
-                        <div>
-                            <label class="block text-xs font-semibold text-slate-700 mb-1">Extra Bed / Food / Cab (₹)</label>
-                            <input type="number" id="qb-extras" oninput="updateQuickBill()" value="350" min="0" class="w-full px-3 py-2 text-sm border border-slate-200 rounded-xl focus:ring-2 focus:ring-emerald-500 outline-none font-mono">
-                        </div>
-                        <div>
-                            <label class="block text-xs font-semibold text-slate-700 mb-1">Discount (₹)</label>
-                            <input type="number" id="qb-discount" oninput="updateQuickBill()" value="0" min="0" class="w-full px-3 py-2 text-sm border border-slate-200 rounded-xl focus:ring-2 focus:ring-emerald-500 outline-none font-mono">
-                        </div>
-                        <div>
-                            <label class="block text-xs font-semibold text-slate-700 mb-1">GST %</label>
-                            <select id="qb-gst" onchange="updateQuickBill()" class="w-full px-3 py-2 text-sm border border-slate-200 rounded-xl focus:ring-2 focus:ring-emerald-500 outline-none bg-white">
-                                <option value="0">0% (Exempt / Non-GST)</option>
-                                <option value="12" selected>12% GST</option>
-                                <option value="18">18% GST</option>
-                            </select>
-                        </div>
-                    </div>
-
-                    <div class="pt-2 flex flex-wrap gap-2">
-                        <button onclick="printQuickBill()" class="bg-emerald-700 hover:bg-emerald-800 text-white text-sm font-semibold px-4 py-2.5 rounded-xl flex items-center gap-2 transition">
-                            <i data-lucide="printer" class="w-4 h-4"></i> Print Estimate / Bill
-                        </button>
-                        <button onclick="shareQuickBillWhatsApp()" class="bg-[#25D366] hover:bg-[#20bd5a] text-white text-sm font-semibold px-4 py-2.5 rounded-xl flex items-center gap-2 transition">
-                            <i data-lucide="message-circle" class="w-4 h-4"></i> Send on WhatsApp
-                        </button>
-                    </div>
-                </div>
-
-                <div class="lg:col-span-6">
-                    <div id="quick-bill-preview" class="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm">
-                        <!-- Rendered via JS -->
+                    <div class="lg:col-span-4 flex flex-wrap lg:justify-end gap-2 text-[11px] font-semibold">
+                        <span class="px-3 py-1.5 rounded-xl bg-emerald-950/60 border border-emerald-700/70 text-emerald-200 flex items-center gap-1.5">
+                            <i data-lucide="car" class="w-3.5 h-3.5 text-amber-400"></i> Free Parking
+                        </span>
+                        <span class="px-3 py-1.5 rounded-xl bg-emerald-950/60 border border-emerald-700/70 text-emerald-200 flex items-center gap-1.5">
+                            <i data-lucide="flame" class="w-3.5 h-3.5 text-amber-400"></i> 24/7 Hot Water
+                        </span>
+                        <span class="px-3 py-1.5 rounded-xl bg-emerald-950/60 border border-emerald-700/70 text-emerald-200 flex items-center gap-1.5">
+                            <i data-lucide="clock" class="w-3.5 h-3.5 text-amber-400"></i> 24-Hr Check-In
+                        </span>
                     </div>
                 </div>
             </div>
-        </div>
+        </header>
 
-        <!-- ================================================================= -->
-        <!-- TAB 5: ADMIN ACTIVITY & AUDIT LOG (ADMIN ONLY)                    -->
-        <!-- ================================================================= -->
-        <div id="view-auditlog" class="hidden space-y-4">
-            <div class="bg-white p-4 rounded-2xl border border-slate-200/80 shadow-sm flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-                <div>
-                    <h2 class="text-base font-extrabold text-slate-900 flex items-center gap-2">
-                        <i data-lucide="shield-alert" class="w-5 h-5 text-amber-600"></i>
-                        Admin Activity & Audit Trail
-                    </h2>
-                    <p class="text-xs text-slate-500">Immutable record of check-ins, split payments, refunds, bill edits, deletions, and shift handovers.</p>
+        <!-- Guest Portal Main Body -->
+        <main class="flex-1 max-w-6xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8">
+
+            <!-- Confirmation Success Card (Shown after guest submits booking) -->
+            <div id="portal-confirmation-view" class="hidden max-w-2xl mx-auto bg-white rounded-3xl border border-emerald-200 shadow-xl overflow-hidden">
+                <div class="bg-gradient-to-r from-emerald-800 to-teal-800 text-white p-6 text-center space-y-2">
+                    <div class="w-14 h-14 rounded-2xl bg-amber-400 text-emerald-950 flex items-center justify-center mx-auto shadow-md">
+                        <i data-lucide="check-circle-2" class="w-8 h-8 stroke-[2.4]"></i>
+                    </div>
+                    <h3 class="text-xl sm:text-2xl font-extrabold">Online Booking Request Submitted!</h3>
+                    <p class="text-xs sm:text-sm text-emerald-100">Your room reservation request has been sent directly to the SKM ROOMS front desk.</p>
                 </div>
-                <div class="flex items-center gap-2">
-                    <input type="text" id="audit-search" onkeyup="renderAuditLog()" placeholder="Filter by staff, action, invoice..." class="px-3 py-2 text-xs border border-slate-200 rounded-xl focus:ring-2 focus:ring-emerald-500 outline-none">
+
+                <div class="p-6 sm:p-8 space-y-5">
+                    <div class="bg-amber-50 border border-amber-200 rounded-2xl p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                        <div>
+                            <span class="text-[10px] font-bold uppercase tracking-wider text-amber-800">Online Booking Reference ID</span>
+                            <p class="text-xl font-extrabold font-mono text-emerald-950" id="conf-ref-id">WEB-2026-001</p>
+                        </div>
+                        <span class="px-3 py-1 rounded-full text-xs font-bold bg-amber-400 text-emerald-950 self-start sm:self-center">
+                            Pending Desk Confirmation
+                        </span>
+                    </div>
+
+                    <div id="conf-details-summary" class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs bg-slate-50 p-4 rounded-2xl border border-slate-200">
+                        <!-- Populated via JS -->
+                    </div>
+
+                    <div class="flex flex-col sm:flex-row gap-3 pt-2">
+                        <button onclick="sendOnlineBookingReceiptWhatsApp()" class="flex-1 py-3 px-4 bg-[#25D366] hover:bg-[#20bd5a] text-white text-sm font-bold rounded-xl shadow-md flex items-center justify-center gap-2 transition cursor-pointer">
+                            <i data-lucide="message-circle" class="w-4 h-4"></i> Send Confirmation on WhatsApp
+                        </button>
+                        <button onclick="resetOnlineBookingPortalForm()" class="py-3 px-4 bg-slate-100 hover:bg-slate-200 text-slate-800 text-sm font-bold rounded-xl transition cursor-pointer">
+                            Book Another Room
+                        </button>
+                    </div>
                 </div>
             </div>
 
-            <div class="bg-white rounded-2xl border border-slate-200/80 shadow-sm overflow-hidden">
-                <div class="overflow-x-auto">
-                    <table class="w-full text-left border-collapse text-xs">
-                        <thead>
-                            <tr class="bg-slate-50 border-b border-slate-200 text-[11px] font-bold uppercase text-slate-500">
-                                <th class="py-3 px-4">Timestamp</th>
-                                <th class="py-3 px-4">Action Type</th>
-                                <th class="py-3 px-4">Performed By</th>
-                                <th class="py-3 px-4">Role & Shift</th>
-                                <th class="py-3 px-4">Details</th>
-                            </tr>
-                        </thead>
-                        <tbody id="audit-log-tbody" class="divide-y divide-slate-100">
+            <!-- Booking Form & Live Room Availability Grid -->
+            <div id="portal-booking-workspace" class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+
+                <!-- Left Column (7 cols): Step 1 Dates/Stay Type + Step 2 Room Selection + Step 3 Guest Form -->
+                <div class="lg:col-span-7 space-y-6">
+
+                    <!-- Step 1: Dates & Stay Plan -->
+                    <div class="bg-white p-5 sm:p-6 rounded-2xl border border-slate-200/90 shadow-xs space-y-4">
+                        <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 pb-3">
+                            <h3 class="text-base font-extrabold text-slate-900 flex items-center gap-2">
+                                <span class="w-6 h-6 rounded-full bg-emerald-900 text-white text-xs font-bold flex items-center justify-center">1</span>
+                                Select Stay Dates & Plan
+                            </h3>
+                            <div class="flex items-center gap-1 bg-slate-100 p-1 rounded-xl">
+                                <button type="button" onclick="setPortalStayMode('Nightly')" id="portal-mode-nightly" class="px-3 py-1 text-xs font-bold rounded-lg bg-emerald-800 text-white transition">
+                                    24-Hr / Nightly
+                                </button>
+                                <button type="button" onclick="setPortalStayMode('Hourly')" id="portal-mode-hourly" class="px-3 py-1 text-xs font-bold rounded-lg text-slate-600 hover:text-slate-900 transition">
+                                    Hourly / Day-Use
+                                </button>
+                                <input type="hidden" id="portal-stay-mode" value="Nightly">
+                            </div>
+                        </div>
+
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                            <div>
+                                <label class="block text-xs font-semibold text-slate-700 mb-1">Check-In Date & Time *</label>
+                                <input type="datetime-local" id="portal-checkin" onchange="onPortalDateChange()" class="w-full px-3.5 py-2.5 text-sm border border-slate-300 rounded-xl focus:ring-2 focus:ring-emerald-600 outline-none">
+                            </div>
+                            <div>
+                                <label class="block text-xs font-semibold text-slate-700 mb-1">Check-Out Date & Time *</label>
+                                <input type="datetime-local" id="portal-checkout" onchange="onPortalDateChange()" class="w-full px-3.5 py-2.5 text-sm border border-slate-300 rounded-xl focus:ring-2 focus:ring-emerald-600 outline-none">
+                            </div>
+                        </div>
+
+                        <div class="grid grid-cols-3 gap-3">
+                            <div>
+                                <label class="block text-xs font-semibold text-slate-700 mb-1" id="portal-units-label">Nights</label>
+                                <input type="number" id="portal-nights" min="1" value="1" oninput="updatePortalSummary()" class="w-full px-3 py-2 text-sm border border-slate-300 rounded-xl font-mono font-bold text-emerald-900 bg-emerald-50/50">
+                            </div>
+                            <div>
+                                <label class="block text-xs font-semibold text-slate-700 mb-1">Adults</label>
+                                <input type="number" id="portal-adults" min="1" max="8" value="2" class="w-full px-3 py-2 text-sm border border-slate-300 rounded-xl">
+                            </div>
+                            <div>
+                                <label class="block text-xs font-semibold text-slate-700 mb-1">Children</label>
+                                <input type="number" id="portal-children" min="0" max="6" value="0" class="w-full px-3 py-2 text-sm border border-slate-300 rounded-xl">
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Step 2: Live Room Availability & Selection -->
+                    <div class="bg-white p-5 sm:p-6 rounded-2xl border border-slate-200/90 shadow-xs space-y-4">
+                        <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+                            <h3 class="text-base font-extrabold text-slate-900 flex items-center gap-2">
+                                <span class="w-6 h-6 rounded-full bg-emerald-900 text-white text-xs font-bold flex items-center justify-center">2</span>
+                                Choose Available Room
+                            </h3>
+                            <span class="text-xs font-bold text-emerald-700 bg-emerald-50 px-2.5 py-1 rounded-lg border border-emerald-200" id="portal-avail-count">
+                                Checking availability...
+                            </span>
+                        </div>
+
+                        <div id="portal-rooms-list" class="grid grid-cols-1 sm:grid-cols-2 gap-3">
                             <!-- Populated via JS -->
-                        </tbody>
-                    </table>
+                        </div>
+                    </div>
+
+                    <!-- Step 3: Guest Details & Optional Advance UPI -->
+                    <form id="portal-booking-form" onsubmit="handleOnlineBookingSubmit(event)" class="bg-white p-5 sm:p-6 rounded-2xl border border-slate-200/90 shadow-xs space-y-4">
+                        <div class="border-b border-slate-100 pb-3">
+                            <h3 class="text-base font-extrabold text-slate-900 flex items-center gap-2">
+                                <span class="w-6 h-6 rounded-full bg-emerald-900 text-white text-xs font-bold flex items-center justify-center">3</span>
+                                Guest Contact & Arrival Details
+                            </h3>
+                        </div>
+
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                            <div>
+                                <label class="block text-xs font-semibold text-slate-700 mb-1">Guest Full Name *</label>
+                                <input type="text" id="portal-guest-name" required placeholder="Enter your full name" class="w-full px-3.5 py-2.5 text-sm border border-slate-300 rounded-xl focus:ring-2 focus:ring-emerald-600 outline-none">
+                            </div>
+                            <div>
+                                <label class="block text-xs font-semibold text-slate-700 mb-1">Mobile Number (WhatsApp) *</label>
+                                <input type="tel" id="portal-guest-phone" required placeholder="e.g., 98421 54321" class="w-full px-3.5 py-2.5 text-sm border border-slate-300 rounded-xl focus:ring-2 focus:ring-emerald-600 outline-none">
+                            </div>
+                        </div>
+
+                        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3.5">
+                            <div>
+                                <label class="block text-xs font-semibold text-slate-700 mb-1">Coming From (City) *</label>
+                                <input type="text" id="portal-guest-city" required placeholder="e.g., Chennai / Madurai" class="w-full px-3 py-2 text-sm border border-slate-300 rounded-xl focus:ring-2 focus:ring-emerald-600 outline-none">
+                            </div>
+                            <div>
+                                <label class="block text-xs font-semibold text-slate-700 mb-1">Vehicle No. (Optional)</label>
+                                <input type="text" id="portal-guest-vehicle" placeholder="TN 58 AB 1234" class="w-full px-3 py-2 text-sm border border-slate-300 rounded-xl uppercase font-mono focus:ring-2 focus:ring-emerald-600 outline-none">
+                            </div>
+                            <div>
+                                <label class="block text-xs font-semibold text-slate-700 mb-1">ID Proof Type</label>
+                                <select id="portal-guest-idtype" class="w-full px-3 py-2 text-sm border border-slate-300 rounded-xl bg-white focus:ring-2 focus:ring-emerald-600 outline-none">
+                                    <option value="Driving License">Driving License</option>
+                                    <option value="Passport">Passport</option>
+                                    <option value="Voter ID">Voter ID</option>
+                                    <option value="Govt / Company ID">Govt / Company ID</option>
+                                </select>
+                            </div>
+                        </div>
+
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+                            <div>
+                                <label class="block text-xs font-semibold text-slate-700 mb-1">Extra Beds Needed</label>
+                                <select id="portal-extrabeds" onchange="updatePortalSummary()" class="w-full px-3 py-2 text-sm border border-slate-300 rounded-xl bg-white">
+                                    <option value="0">No Extra Bed (0)</option>
+                                    <option value="1">1 Extra Mattress (+₹300/night)</option>
+                                    <option value="2">2 Extra Mattresses (+₹600/night)</option>
+                                </select>
+                            </div>
+                            <div>
+                                <label class="block text-xs font-semibold text-slate-700 mb-1">Special Requests / Arrival Time</label>
+                                <input type="text" id="portal-notes" placeholder="e.g., Arriving at 6 AM, ground floor preferred..." class="w-full px-3 py-2 text-sm border border-slate-300 rounded-xl focus:ring-2 focus:ring-emerald-600 outline-none">
+                            </div>
+                        </div>
+
+                        <!-- Optional Advance UPI Payment Box -->
+                        <div class="bg-amber-50/80 border border-amber-200 rounded-xl p-4 space-y-3">
+                            <div class="flex items-center justify-between">
+                                <span class="text-xs font-extrabold text-amber-950 flex items-center gap-1.5">
+                                    <i data-lucide="qr-code" class="w-4 h-4 text-amber-700"></i> Optional Advance Payment (Pay at Hotel or UPI)
+                                </span>
+                                <span class="text-[11px] font-semibold text-emerald-800">Pay at Check-In Allowed</span>
+                            </div>
+                            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                                <div>
+                                    <label class="block text-[11px] font-semibold text-slate-700 mb-1">Advance Paid Online (₹) — Optional</label>
+                                    <input type="number" id="portal-advance-amt" min="0" value="0" oninput="updatePortalSummary()" class="w-full px-3 py-2 text-sm border border-slate-300 rounded-xl bg-white font-mono">
+                                </div>
+                                <div>
+                                    <label class="block text-[11px] font-semibold text-slate-700 mb-1">UPI Transaction / UTR Ref (If Paid)</label>
+                                    <input type="text" id="portal-upi-utr" placeholder="e.g., UPI Ref 4123987654" class="w-full px-3 py-2 text-sm border border-slate-300 rounded-xl bg-white font-mono">
+                                </div>
+                            </div>
+                        </div>
+
+                        <button type="submit" class="w-full py-3.5 px-6 bg-emerald-800 hover:bg-emerald-900 text-white text-sm sm:text-base font-extrabold rounded-2xl shadow-lg flex items-center justify-center gap-2 transition cursor-pointer">
+                            <i data-lucide="calendar-check" class="w-5 h-5 text-amber-400"></i>
+                            Confirm Online Room Reservation
+                        </button>
+                    </form>
+                </div>
+
+                <!-- Right Column (5 cols): Live Reservation Summary Card -->
+                <div class="lg:col-span-5 lg:sticky lg:top-6 space-y-4">
+                    <div class="bg-white rounded-2xl border border-slate-200 shadow-md overflow-hidden">
+                        <div class="bg-slate-900 text-white px-5 py-4 flex items-center justify-between">
+                            <div>
+                                <span class="text-[10px] font-bold uppercase tracking-wider text-amber-400">Instant Tariff Summary</span>
+                                <h4 class="text-base font-extrabold">Your Stay Estimate</h4>
+                            </div>
+                            <i data-lucide="receipt" class="w-5 h-5 text-amber-400"></i>
+                        </div>
+
+                        <div class="p-5 space-y-4 text-xs" id="portal-summary-card">
+                            <!-- Populated dynamically via JS -->
+                        </div>
+                    </div>
+
+                    <div class="bg-emerald-50 border border-emerald-200 rounded-2xl p-4 text-xs text-emerald-950 space-y-1.5">
+                        <p class="font-extrabold flex items-center gap-1.5">
+                            <i data-lucide="info" class="w-4 h-4 text-emerald-700"></i>
+                            Check-In & Cancellation Policy
+                        </p>
+                        <ul class="list-disc pl-4 space-y-1 text-emerald-900/90">
+                            <li>Valid Government Photo ID is mandatory for all adult guests at check-in.</li>
+                            <li>Free date modification or cancellation up to 6 hours before check-in.</li>
+                            <li>Located right on Kodaikanal Main Road, Ganguvarpatti — ideal stopover before Ghat Road ascent.</li>
+                        </ul>
+                    </div>
                 </div>
             </div>
-        </div>
-
-    </main>
-
-    <!-- Footer -->
-    <footer class="bg-white border-t border-slate-200 py-4 mt-8 no-print">
-        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row items-center justify-between text-xs text-slate-500 gap-2">
-            <p>© 2026 <strong class="text-slate-700">SKM ROOMS</strong> — Kodaikanal Main Road, Ganguvarpatti (Genguvarpatti), Theni District, TN - 625203</p>
-            <p class="flex items-center gap-1">
-                <i data-lucide="shield-check" class="w-3.5 h-3.5 text-emerald-600"></i>
-                Role-Based Access, Split Payments & Shift Audit Enabled
-            </p>
-        </div>
-    </footer>
+        </main>
+    </div>
 
     <!-- ===================================================================== -->
     <!-- MODAL 0: ROLE LOGIN / SWITCHER MODAL (ADMIN VS EMPLOYEE + SHIFT)      -->
@@ -742,7 +1097,6 @@
                         <h4 class="text-xs font-bold uppercase tracking-wider text-emerald-800 flex items-center gap-1.5">
                             <i data-lucide="bed-double" class="w-4 h-4"></i> 1. Room, Stay Mode & Schedule
                         </h4>
-                        <!-- Hourly / Day-Use vs 24-Hour Stay Toggle -->
                         <div class="flex items-center gap-1 bg-white p-1 rounded-xl border border-slate-200">
                             <button type="button" onclick="setStayMode('Nightly')" id="btn-mode-nightly" class="px-2.5 py-1 text-[11px] font-bold rounded-lg bg-emerald-700 text-white transition">
                                 24-Hr / Nightly Stay
@@ -789,7 +1143,6 @@
                         </div>
                     </div>
 
-                    <!-- Staff & Shift Attribution Row -->
                     <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5 pt-2 border-t border-slate-200/70">
                         <div>
                             <label class="block text-xs font-semibold text-slate-700 mb-1">Billed By (Employee Name)</label>
@@ -820,7 +1173,6 @@
                         </label>
                     </div>
 
-                    <!-- Repeat Guest Lookup Banner -->
                     <div id="repeat-guest-banner" class="hidden bg-blue-50 border border-blue-200 rounded-xl p-3 flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-xs text-blue-900">
                         <div class="flex items-center gap-2">
                             <i data-lucide="sparkles" class="w-4 h-4 text-blue-600 shrink-0"></i>
@@ -931,7 +1283,6 @@
                         </div>
                     </div>
 
-                    <!-- Live Summary Strip -->
                     <div class="bg-white p-3 rounded-xl border border-amber-200 flex flex-wrap items-center justify-between gap-2 text-sm">
                         <div>
                             <span class="text-slate-500 text-xs">Grand Total:</span>
@@ -974,16 +1325,13 @@
             </div>
 
             <div class="p-6 max-h-[86vh] overflow-y-auto space-y-5">
-                <!-- Interactive Folio Controls (Hidden on Print) -->
                 <div id="invoice-quick-controls" class="space-y-4 no-print">
-                    <!-- 1. Stay Duration, Add-on Presets & Discount -->
                     <div class="bg-slate-50 p-4 rounded-xl border border-slate-200 space-y-3">
                         <div class="flex flex-wrap items-center justify-between gap-2">
                             <span class="text-xs font-bold uppercase tracking-wider text-slate-700" id="inv-quick-title">Quick Folio Update & Add-On Presets</span>
                             <span id="inv-status-pill" class="px-2.5 py-0.5 rounded-full text-xs font-bold"></span>
                         </div>
 
-                        <!-- Quick One-Tap Add-On Preset Buttons -->
                         <div id="inv-addon-presets-bar" class="flex flex-wrap items-center gap-1.5 pt-1">
                             <span class="text-[11px] font-semibold text-slate-500 mr-1">Quick Add:</span>
                             <button type="button" onclick="quickAddPreset('Tea / Coffee', 50)" class="px-2.5 py-1 bg-white hover:bg-emerald-50 text-emerald-900 border border-slate-200 hover:border-emerald-300 rounded-lg text-[11px] font-semibold transition cursor-pointer">+ Tea/Coffee ₹50</button>
@@ -993,7 +1341,6 @@
                             <button type="button" onclick="quickAddPreset('Local Cab / Jeep Drop', 800)" class="px-2.5 py-1 bg-white hover:bg-emerald-50 text-emerald-900 border border-slate-200 hover:border-emerald-300 rounded-lg text-[11px] font-semibold transition cursor-pointer">+ Local Cab/Jeep ₹800</button>
                         </div>
 
-                        <!-- Custom Add-On Item & Core Folio Adjustments -->
                         <div class="grid grid-cols-1 sm:grid-cols-12 gap-2.5 pt-1 items-end">
                             <div class="sm:col-span-4">
                                 <label class="block text-[11px] font-semibold text-slate-600 mb-1">Custom Add-On Description</label>
@@ -1019,7 +1366,7 @@
                         </div>
                     </div>
 
-                    <!-- 2. Split Payment / Partial Settlement & Refund Log -->
+                    <!-- Split Payment / Partial Settlement & Refund Log -->
                     <div class="bg-emerald-50/60 p-4 rounded-xl border border-emerald-200 space-y-3">
                         <div class="flex items-center justify-between">
                             <span class="text-xs font-bold uppercase tracking-wider text-emerald-900 flex items-center gap-1.5">
@@ -1028,7 +1375,6 @@
                             <span class="text-xs font-mono font-bold text-emerald-900" id="inv-split-summary-badge">Net Paid: ₹0 | Balance: ₹0</span>
                         </div>
 
-                        <!-- Add Split Payment or Refund Form -->
                         <div id="inv-add-payment-bar" class="grid grid-cols-1 sm:grid-cols-12 gap-2 items-end">
                             <div class="sm:col-span-2">
                                 <label class="block text-[10px] font-bold uppercase text-slate-500 mb-1">Entry Type</label>
@@ -1061,7 +1407,6 @@
                             </div>
                         </div>
 
-                        <!-- Payment History List for this Booking -->
                         <div class="overflow-x-auto bg-white rounded-lg border border-emerald-200/80">
                             <table class="w-full text-left border-collapse text-[11px]">
                                 <thead>
@@ -1075,7 +1420,6 @@
                                     </tr>
                                 </thead>
                                 <tbody id="inv-payments-tbody" class="divide-y divide-slate-100">
-                                    <!-- Populated via JS -->
                                 </tbody>
                             </table>
                         </div>
@@ -1084,7 +1428,6 @@
 
                 <!-- PRINTABLE INVOICE PAPER -->
                 <div id="printable-invoice-container" class="bg-white border border-slate-300 rounded-xl p-6 sm:p-8 shadow-xs text-slate-800">
-                    <!-- Rendered dynamically via renderInvoiceDocument() -->
                 </div>
 
                 <!-- Action Buttons (No Print) -->
@@ -1096,7 +1439,6 @@
                         <button onclick="shareActiveInvoiceWhatsApp()" class="bg-[#25D366] hover:bg-[#20bd5a] text-white text-sm font-semibold px-4 py-2.5 rounded-xl flex items-center gap-2 transition">
                             <i data-lucide="message-circle" class="w-4 h-4"></i> WhatsApp Bill
                         </button>
-                        <!-- Admin Only Edit & Delete Buttons inside Folio Modal -->
                         <button onclick="editBookingFromInvoice()" id="inv-btn-admin-edit" class="hidden bg-amber-500 hover:bg-amber-600 text-emerald-950 text-sm font-bold px-3.5 py-2.5 rounded-xl flex items-center gap-1.5 transition">
                             <i data-lucide="pencil" class="w-4 h-4"></i> Edit Full Bill
                         </button>
@@ -1116,6 +1458,55 @@
     </div>
 
     <!-- ===================================================================== -->
+    <!-- MODAL 2B: APPROVE ONLINE BOOKING REQUEST MODAL                        -->
+    <!-- ===================================================================== -->
+    <div id="approve-online-modal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-xs z-40 hidden flex items-center justify-center p-4 overflow-y-auto">
+        <div class="bg-white rounded-2xl max-w-lg w-full shadow-2xl border border-slate-200 overflow-hidden my-auto">
+            <div class="bg-emerald-900 text-white px-6 py-4 flex items-center justify-between">
+                <div class="flex items-center gap-2">
+                    <i data-lucide="check-circle-2" class="w-5 h-5 text-amber-400"></i>
+                    <h3 class="text-base font-bold">Approve Online Reservation</h3>
+                </div>
+                <button onclick="closeModal('approve-online-modal')" class="text-emerald-200 hover:text-white"><i data-lucide="x" class="w-5 h-5"></i></button>
+            </div>
+
+            <form onsubmit="confirmApproveOnlineRequest(event)" class="p-6 space-y-4">
+                <input type="hidden" id="app-online-req-id">
+
+                <div id="app-online-guest-banner" class="bg-slate-50 border border-slate-200 rounded-xl p-3.5 text-xs space-y-1">
+                </div>
+
+                <div>
+                    <label class="block text-xs font-semibold text-slate-700 mb-1">Assign Room Number *</label>
+                    <select id="app-online-room-select" required class="w-full px-3 py-2 text-sm border border-slate-300 rounded-xl bg-white focus:ring-2 focus:ring-emerald-500 outline-none">
+                    </select>
+                </div>
+
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-700 mb-1">Booking Status on Desk *</label>
+                        <select id="app-online-status" class="w-full px-3 py-2 text-sm border border-slate-300 rounded-xl bg-white">
+                            <option value="Reserved">Advance Reserved (Upcoming)</option>
+                            <option value="Active">Immediate Check-In (Arrived)</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-700 mb-1">Verified Online Advance (₹)</label>
+                        <input type="number" id="app-online-advance" min="0" class="w-full px-3 py-2 text-sm border border-slate-300 rounded-xl font-mono font-bold text-emerald-700">
+                    </div>
+                </div>
+
+                <div class="flex justify-end gap-2 pt-2 border-t border-slate-100">
+                    <button type="button" onclick="closeModal('approve-online-modal')" class="px-4 py-2 text-xs font-semibold text-slate-600 hover:bg-slate-100 rounded-xl">Cancel</button>
+                    <button type="submit" class="px-5 py-2.5 text-xs font-extrabold bg-emerald-700 hover:bg-emerald-800 text-white rounded-xl shadow-md flex items-center gap-1.5">
+                        <i data-lucide="check" class="w-4 h-4"></i> Confirm & Add to Ledger
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- ===================================================================== -->
     <!-- MODAL 3: ADMIN EMPLOYEE & SHIFT MANAGEMENT MODAL                      -->
     <!-- ===================================================================== -->
     <div id="staff-modal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-xs z-40 hidden flex items-center justify-center p-4 overflow-y-auto">
@@ -1131,7 +1522,6 @@
             </div>
 
             <div class="p-6 max-h-[82vh] overflow-y-auto space-y-6">
-                <!-- Add New Employee Form -->
                 <form onsubmit="handleAddEmployee(event)" class="bg-emerald-50/70 p-4 rounded-xl border border-emerald-200 space-y-3.5">
                     <h4 class="text-xs font-bold uppercase tracking-wider text-emerald-900 flex items-center gap-1.5">
                         <i data-lucide="user-plus" class="w-4 h-4"></i> Add New Employee / Receptionist
@@ -1166,7 +1556,6 @@
                     </div>
                 </form>
 
-                <!-- Existing Employees List -->
                 <div>
                     <h4 class="text-xs font-bold uppercase tracking-wider text-slate-600 mb-2.5">Registered Staff Members</h4>
                     <div class="border border-slate-200 rounded-xl overflow-hidden">
@@ -1182,7 +1571,6 @@
                                 </tr>
                             </thead>
                             <tbody id="employees-list-tbody" class="divide-y divide-slate-100">
-                                <!-- Populated via JS -->
                             </tbody>
                         </table>
                     </div>
@@ -1236,12 +1624,25 @@
                     </div>
                 </div>
 
+                <!-- Online Booking Link Share Box inside Settings -->
+                <div class="bg-emerald-50/70 p-4 rounded-xl border border-emerald-200 space-y-2">
+                    <h4 class="text-xs font-bold uppercase tracking-wider text-emerald-900 flex items-center gap-1.5">
+                        <i data-lucide="globe" class="w-4 h-4 text-emerald-700"></i> Online Guest Booking Link
+                    </h4>
+                    <div class="flex flex-col sm:flex-row gap-2">
+                        <input type="text" id="settings-booking-url" readonly class="flex-1 px-3 py-1.5 text-xs font-mono bg-white border border-slate-300 rounded-xl text-slate-600">
+                        <button type="button" onclick="copyOnlineBookingLink()" class="px-3 py-1.5 bg-emerald-700 hover:bg-emerald-800 text-white text-xs font-bold rounded-xl transition cursor-pointer">
+                            Copy Link
+                        </button>
+                    </div>
+                </div>
+
                 <!-- JSON Full Backup & Restore Section -->
                 <div class="bg-slate-50 p-4 rounded-xl border border-slate-200 space-y-2.5">
                     <h4 class="text-xs font-bold uppercase tracking-wider text-slate-700 flex items-center gap-1.5">
                         <i data-lucide="database-backup" class="w-4 h-4 text-emerald-700"></i> Full Database Backup & Restore (JSON)
                     </h4>
-                    <p class="text-[11px] text-slate-500">Save a complete backup of all rooms, bookings, split payments, staff, shift handovers, and audit logs to transfer or restore anytime.</p>
+                    <p class="text-[11px] text-slate-500">Save a complete backup of all rooms, bookings, online requests, split payments, staff, shift handovers, and audit logs to transfer or restore anytime.</p>
                     <div class="flex flex-wrap items-center gap-2.5 pt-1">
                         <button type="button" onclick="downloadJSONBackup()" class="px-3.5 py-2 bg-slate-800 hover:bg-slate-900 text-white text-xs font-semibold rounded-xl flex items-center gap-1.5 transition cursor-pointer">
                             <i data-lucide="download" class="w-3.5 h-3.5"></i> Download Full JSON Backup
@@ -1321,13 +1722,14 @@
     </div>
 
     <!-- ===================================================================== -->
-    <!-- APPLICATION LOGIC (RBAC, SPLIT PAYMENTS, SHIFT TALLY, AUDIT LOG)      -->
+    <!-- APPLICATION LOGIC (DESK + ONLINE BOOKING PORTAL + APPROVAL QUEUE)     -->
     <!-- ===================================================================== -->
     <script>
         const STORAGE_KEYS = {
             SETTINGS: 'skm_rooms_settings_v3',
             ROOMS: 'skm_rooms_list_v3',
             BOOKINGS: 'skm_rooms_bookings_v3',
+            ONLINE_REQUESTS: 'skm_rooms_online_requests_v3',
             EMPLOYEES: 'skm_rooms_employees_v3',
             HANDOVERS: 'skm_rooms_handovers_v3',
             AUDIT: 'skm_rooms_audit_v3',
@@ -1337,7 +1739,7 @@
         const DEFAULT_SETTINGS = {
             name: 'SKM ROOMS',
             address: 'Kodaikanal Main Road, Ganguvarpatti (Genguvarpatti), Theni District, Tamil Nadu - 625203',
-            phone: '+91 98421 45678 / +91 94432 89012',
+            phone: '+91 63856 00986 / +91 98421 45678',
             gstin: '',
             adminPin: '1234',
             footerNote: 'Thank you for staying at SKM ROOMS, Ganguvarpatti! Have a safe & pleasant journey to Kodaikanal.'
@@ -1384,7 +1786,69 @@
         const yesterdayDate = getLocalDateStr(new Date(Date.now() - 86400000));
         const twoDaysAgoDate = getLocalDateStr(new Date(Date.now() - 2 * 86400000));
 
-        // Sample bookings (strictly no sensitive Aadhaar numbers used)
+        // Sample Online Booking Requests (Pending Approval on Desk)
+        const DEFAULT_ONLINE_REQUESTS = [
+            {
+                id: 'web-101',
+                refId: 'WEB-2026-001',
+                submittedAt: new Date(Date.now() - 1800000).toISOString(),
+                roomId: 'r202',
+                roomNumber: '202',
+                roomType: 'Deluxe AC',
+                stayMode: 'Nightly',
+                checkIn: getOffsetDateTime(0, 18),
+                checkOut: getOffsetDateTime(2, 11),
+                nights: 2,
+                tariff: 1600,
+                extraBeds: 0,
+                extraBedRate: 300,
+                guestName: 'Aravindh Swaminathan',
+                phone: '98409 88776',
+                city: 'Coimbatore',
+                vehicleNo: 'TN 37 DP 5544',
+                idType: 'Driving License',
+                adults: 2,
+                children: 1,
+                specialNotes: 'Stopping at Ganguvarpatti overnight before driving up to Kodaikanal early morning.',
+                advancePaid: 1000,
+                upiUtr: 'UPI-634910284512',
+                estimatedTotal: 3200,
+                status: 'Pending',
+                handledBy: '',
+                rejectReason: ''
+            },
+            {
+                id: 'web-102',
+                refId: 'WEB-2026-002',
+                submittedAt: new Date(Date.now() - 5400000).toISOString(),
+                roomId: 'r302',
+                roomNumber: '302',
+                roomType: 'Family Suite AC',
+                stayMode: 'Nightly',
+                checkIn: getOffsetDateTime(1, 13),
+                checkOut: getOffsetDateTime(2, 11),
+                nights: 1,
+                tariff: 2500,
+                extraBeds: 1,
+                extraBedRate: 300,
+                guestName: 'Meenakshi Sundaram & Family',
+                phone: '94431 22990',
+                city: 'Tiruchirappalli',
+                vehicleNo: 'TN 45 BK 1190',
+                idType: 'Voter ID',
+                adults: 4,
+                children: 2,
+                specialNotes: 'Need extra mattress and hot water by 6:00 AM.',
+                advancePaid: 0,
+                upiUtr: '',
+                estimatedTotal: 2800,
+                status: 'Pending',
+                handledBy: '',
+                rejectReason: ''
+            }
+        ];
+
+        // Sample Desk Bookings
         const DEFAULT_BOOKINGS = [
             {
                 id: 'bk-1001',
@@ -1575,6 +2039,7 @@
         let settings = {};
         let rooms = [];
         let bookings = [];
+        let onlineRequests = [];
         let employees = [];
         let shiftHandovers = [];
         let auditLogs = [];
@@ -1585,8 +2050,14 @@
         };
 
         let currentRoomFilter = 'ALL';
+        let currentOnlineFilter = 'Pending';
         let activeInvoiceBookingId = null;
         let matchedRepeatGuest = null;
+
+        // Online Portal State
+        let portalSelectedRoomId = null;
+        let lastSubmittedOnlineRequest = null;
+        let isPublicDirectLinkMode = false;
 
         // Initialize App
         function initApp() {
@@ -1598,6 +2069,13 @@
             renderAll();
             updateQuickBill();
             startClock();
+
+            // Check if opened directly via ?mode=book or #online-booking
+            const urlParams = new URLSearchParams(window.location.search);
+            if (urlParams.get('mode') === 'book' || window.location.hash === '#online-booking') {
+                openOnlineBookingPortal(true);
+            }
+
             lucide.createIcons();
         }
 
@@ -1605,6 +2083,7 @@
             const savedSettings = localStorage.getItem(STORAGE_KEYS.SETTINGS);
             const savedRooms = localStorage.getItem(STORAGE_KEYS.ROOMS);
             const savedBookings = localStorage.getItem(STORAGE_KEYS.BOOKINGS);
+            const savedOnline = localStorage.getItem(STORAGE_KEYS.ONLINE_REQUESTS);
             const savedEmployees = localStorage.getItem(STORAGE_KEYS.EMPLOYEES);
             const savedHandovers = localStorage.getItem(STORAGE_KEYS.HANDOVERS);
             const savedAudit = localStorage.getItem(STORAGE_KEYS.AUDIT);
@@ -1613,11 +2092,11 @@
             settings = savedSettings ? JSON.parse(savedSettings) : { ...DEFAULT_SETTINGS };
             rooms = savedRooms ? JSON.parse(savedRooms) : JSON.parse(JSON.stringify(DEFAULT_ROOMS));
             bookings = savedBookings ? JSON.parse(savedBookings) : JSON.parse(JSON.stringify(DEFAULT_BOOKINGS));
+            onlineRequests = savedOnline ? JSON.parse(savedOnline) : JSON.parse(JSON.stringify(DEFAULT_ONLINE_REQUESTS));
             employees = savedEmployees ? JSON.parse(savedEmployees) : JSON.parse(JSON.stringify(DEFAULT_EMPLOYEES));
             shiftHandovers = savedHandovers ? JSON.parse(savedHandovers) : JSON.parse(JSON.stringify(DEFAULT_HANDOVERS));
             auditLogs = savedAudit ? JSON.parse(savedAudit) : JSON.parse(JSON.stringify(DEFAULT_AUDIT));
 
-            // Normalize older bookings if payments array missing
             bookings.forEach(b => {
                 if (!Array.isArray(b.payments)) {
                     b.payments = b.advancePaid > 0 ? [{
@@ -1655,21 +2134,21 @@
             localStorage.setItem(STORAGE_KEYS.SETTINGS, JSON.stringify(settings));
             localStorage.setItem(STORAGE_KEYS.ROOMS, JSON.stringify(rooms));
             localStorage.setItem(STORAGE_KEYS.BOOKINGS, JSON.stringify(bookings));
+            localStorage.setItem(STORAGE_KEYS.ONLINE_REQUESTS, JSON.stringify(onlineRequests));
             localStorage.setItem(STORAGE_KEYS.EMPLOYEES, JSON.stringify(employees));
             localStorage.setItem(STORAGE_KEYS.HANDOVERS, JSON.stringify(shiftHandovers));
             localStorage.setItem(STORAGE_KEYS.AUDIT, JSON.stringify(auditLogs));
             localStorage.setItem(STORAGE_KEYS.SESSION, JSON.stringify(currentSession));
         }
 
-        // Audit Trail Recorder
-        function logAudit(action, details) {
+        function logAudit(action, details, actorOverride = null, roleOverride = null, shiftOverride = null) {
             auditLogs.unshift({
                 id: 'aud-' + Date.now() + '-' + Math.random().toString(36).slice(2, 6),
                 timestamp: new Date().toISOString(),
                 action,
-                actor: currentSession.userName,
-                role: currentSession.role,
-                shift: currentSession.shift,
+                actor: actorOverride || currentSession.userName,
+                role: roleOverride || currentSession.role,
+                shift: shiftOverride || currentSession.shift,
                 details
             });
             if (auditLogs.length > 300) auditLogs.pop();
@@ -1680,9 +2159,15 @@
             document.getElementById('header-hotel-address').textContent = settings.address;
             document.getElementById('header-phone-display').textContent = 'Ph: ' + settings.phone;
             document.getElementById('report-title-hotel').textContent = `${settings.name} — Shift & Employee Billing Report`;
+
+            // Portal UI bindings
+            document.getElementById('portal-hotel-name').textContent = settings.name;
+            document.getElementById('portal-hotel-address').textContent = settings.address;
+            const firstPhone = (settings.phone || '+91 63856 00986').split('/')[0].trim();
+            document.getElementById('portal-phone-text').textContent = firstPhone;
+            document.getElementById('portal-call-btn').href = 'tel:' + firstPhone.replace(/\s+/g, '');
         }
 
-        // Apply Role-Based UI Visibility & Restrictions
         function applyRolePermissionsToUI() {
             const isAdmin = currentSession.role === 'admin';
 
@@ -1704,14 +2189,12 @@
 
             document.getElementById('header-shift-display').innerHTML = `<span>${currentSession.shift}</span> • <span class="underline">Switch</span>`;
 
-            // Admin-only controls
             document.getElementById('btn-header-staff').classList.toggle('hidden', !isAdmin);
             document.getElementById('btn-header-settings').classList.toggle('hidden', !isAdmin);
             document.getElementById('admin-add-room-wrapper').classList.toggle('hidden', !isAdmin);
             document.getElementById('admin-export-wrapper').classList.toggle('hidden', !isAdmin);
             document.getElementById('tab-auditlog').classList.toggle('hidden', !isAdmin);
 
-            // If employee was viewing auditlog when switching roles, redirect to dashboard
             if (!isAdmin && !document.getElementById('view-auditlog').classList.contains('hidden')) {
                 switchTab('dashboard');
             }
@@ -1758,7 +2241,6 @@
             });
         }
 
-        // Calculate Booking Financials (including Split Payments & Refunds)
         function calculateFinancials(b) {
             const units = Math.max(1, Number(b.nights || 1));
             const roomTotal = Number(b.tariff || 0) * units;
@@ -1822,11 +2304,24 @@
 
         function renderAll() {
             updateKPIs();
+            updateOnlinePendingBadge();
             renderRoomsGrid();
+            renderOnlineRequestsQueue();
             renderBookingsTable();
             renderShiftReport();
             if (currentSession.role === 'admin') renderAuditLog();
             lucide.createIcons();
+        }
+
+        function updateOnlinePendingBadge() {
+            const pendingCount = onlineRequests.filter(r => r.status === 'Pending').length;
+            const badge = document.getElementById('online-pending-badge');
+            if (pendingCount > 0) {
+                badge.textContent = pendingCount;
+                badge.classList.remove('hidden');
+            } else {
+                badge.classList.add('hidden');
+            }
         }
 
         function updateKPIs() {
@@ -1870,6 +2365,587 @@
                 document.getElementById('kpi-revenue').textContent = formatINR(todayBilledTotal);
                 document.getElementById('kpi-revenue-sub').textContent = `${todaysBills.length} bill(s) today`;
             }
+        }
+
+        // =====================================================================
+        // GUEST-FACING ONLINE BOOKING PORTAL & LINK SHARING
+        // =====================================================================
+        function getOnlineBookingShareURL() {
+            const base = window.location.href.split('#')[0].split('?')[0];
+            return `${base}?mode=book#online-booking`;
+        }
+
+        function copyOnlineBookingLink() {
+            const url = getOnlineBookingShareURL();
+            const tempInput = document.createElement('input');
+            tempInput.value = url;
+            document.body.appendChild(tempInput);
+            tempInput.select();
+            document.execCommand('copy');
+            document.body.removeChild(tempInput);
+            showToast('Online Booking Link copied to clipboard!');
+        }
+
+        function shareOnlineBookingLinkWhatsApp() {
+            const url = getOnlineBookingShareURL();
+            const msg = `*${settings.name} — Online Room Reservation*\n` +
+                `_${settings.address}_\n\n` +
+                `Book your AC / Non-AC Room or Family Suite online directly with zero broker charges:\n` +
+                `${url}\n\n` +
+                `For instant assistance, call: ${settings.phone}`;
+            window.open(`https://wa.me/?text=${encodeURIComponent(msg)}`, '_blank');
+        }
+
+        function openOnlineBookingPortal(directLinkMode = false) {
+            isPublicDirectLinkMode = directLinkMode;
+            document.getElementById('desk-app-shell').classList.add('hidden');
+            document.getElementById('online-portal-shell').classList.remove('hidden');
+
+            // Show "Back to Staff Desk" button so staff can return anytime
+            const backBtn = document.getElementById('btn-back-to-desk');
+            backBtn.classList.remove('hidden');
+
+            resetOnlineBookingPortalForm();
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+            lucide.createIcons();
+        }
+
+        function exitOnlineBookingPortal() {
+            if (window.location.hash === '#online-booking') {
+                history.replaceState(null, '', window.location.pathname);
+            }
+            document.getElementById('online-portal-shell').classList.add('hidden');
+            document.getElementById('desk-app-shell').classList.remove('hidden');
+            renderAll();
+            lucide.createIcons();
+        }
+
+        function resetOnlineBookingPortalForm() {
+            document.getElementById('portal-confirmation-view').classList.add('hidden');
+            document.getElementById('portal-booking-workspace').classList.remove('hidden');
+            document.getElementById('portal-booking-form').reset();
+
+            setPortalStayMode('Nightly');
+            document.getElementById('portal-checkin').value = getOffsetDateTime(0, 14);
+            document.getElementById('portal-checkout').value = getOffsetDateTime(1, 11);
+            document.getElementById('portal-nights').value = 1;
+
+            const availRooms = rooms.filter(r => r.status === 'Available');
+            portalSelectedRoomId = availRooms.length > 0 ? availRooms[0].id : (rooms[0] ? rooms[0].id : null);
+
+            renderPortalRoomsList();
+            updatePortalSummary();
+            lucide.createIcons();
+        }
+
+        function setPortalStayMode(mode) {
+            document.getElementById('portal-stay-mode').value = mode;
+            const btnNightly = document.getElementById('portal-mode-nightly');
+            const btnHourly = document.getElementById('portal-mode-hourly');
+            const unitsLabel = document.getElementById('portal-units-label');
+
+            if (mode === 'Hourly') {
+                btnHourly.className = 'px-3 py-1 text-xs font-bold rounded-lg bg-purple-700 text-white transition';
+                btnNightly.className = 'px-3 py-1 text-xs font-bold rounded-lg text-slate-600 hover:text-slate-900 transition';
+                unitsLabel.textContent = 'Hours';
+                const now = new Date();
+                const later = new Date(now.getTime() + 3 * 3600000);
+                const tzOffset = now.getTimezoneOffset() * 60000;
+                document.getElementById('portal-checkin').value = new Date(now - tzOffset).toISOString().slice(0, 16);
+                document.getElementById('portal-checkout').value = new Date(later - tzOffset).toISOString().slice(0, 16);
+                document.getElementById('portal-nights').value = 3;
+            } else {
+                btnNightly.className = 'px-3 py-1 text-xs font-bold rounded-lg bg-emerald-800 text-white transition';
+                btnHourly.className = 'px-3 py-1 text-xs font-bold rounded-lg text-slate-600 hover:text-slate-900 transition';
+                unitsLabel.textContent = 'Nights';
+                document.getElementById('portal-checkin').value = getOffsetDateTime(0, 14);
+                document.getElementById('portal-checkout').value = getOffsetDateTime(1, 11);
+                document.getElementById('portal-nights').value = 1;
+            }
+            renderPortalRoomsList();
+            updatePortalSummary();
+        }
+
+        function onPortalDateChange() {
+            const inVal = document.getElementById('portal-checkin').value;
+            const outVal = document.getElementById('portal-checkout').value;
+            const mode = document.getElementById('portal-stay-mode').value;
+            if (inVal && outVal) {
+                const diffMs = new Date(outVal) - new Date(inVal);
+                if (mode === 'Hourly') {
+                    document.getElementById('portal-nights').value = Math.max(1, Math.ceil(diffMs / (1000 * 60 * 60)));
+                } else {
+                    document.getElementById('portal-nights').value = Math.max(1, Math.ceil(diffMs / (1000 * 60 * 60 * 24)));
+                }
+            }
+            updatePortalSummary();
+        }
+
+        function selectPortalRoom(roomId) {
+            portalSelectedRoomId = roomId;
+            renderPortalRoomsList();
+            updatePortalSummary();
+        }
+
+        function renderPortalRoomsList() {
+            const container = document.getElementById('portal-rooms-list');
+            const mode = document.getElementById('portal-stay-mode').value;
+            const availCount = rooms.filter(r => r.status === 'Available').length;
+            document.getElementById('portal-avail-count').textContent = `${availCount} Room(s) Available Today`;
+
+            container.innerHTML = rooms.map(room => {
+                const isSelected = room.id === portalSelectedRoomId;
+                const isAvail = room.status === 'Available';
+                const displayRate = mode === 'Hourly' ? Math.round(room.rate * 0.25) : room.rate;
+                const unitText = mode === 'Hourly' ? '/hr' : '/night';
+
+                return `
+                    <div onclick="selectPortalRoom('${room.id}')" class="p-3.5 rounded-xl border-2 transition cursor-pointer flex flex-col justify-between ${isSelected ? 'border-emerald-700 bg-emerald-50/70 shadow-xs' : 'border-slate-200 hover:border-emerald-300 bg-white'}">
+                        <div>
+                            <div class="flex items-center justify-between gap-1">
+                                <span class="text-sm font-extrabold text-slate-900">Room ${room.number}</span>
+                                <span class="px-2 py-0.5 rounded-full text-[10px] font-bold ${isAvail ? 'bg-emerald-100 text-emerald-800' : 'bg-amber-100 text-amber-800'}">
+                                    ${isAvail ? '✓ Instant Available' : 'On Request (' + room.status + ')'}
+                                </span>
+                            </div>
+                            <p class="text-xs font-semibold text-slate-600 mt-1">${room.type}</p>
+                            <p class="text-[11px] text-slate-400 mt-0.5">${room.capacity} • Attached Bath & Geyser</p>
+                        </div>
+                        <div class="mt-3 pt-2 border-t border-slate-100 flex items-center justify-between">
+                            <span class="font-mono font-extrabold text-sm text-emerald-900">${formatINR(displayRate)}<span class="text-[10px] font-sans font-normal text-slate-500">${unitText}</span></span>
+                            <span class="text-[11px] font-bold ${isSelected ? 'text-emerald-800' : 'text-slate-400'}">
+                                ${isSelected ? '● Selected' : 'Select'}
+                            </span>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        function updatePortalSummary() {
+            const room = rooms.find(r => r.id === portalSelectedRoomId) || rooms[0];
+            if (!room) return;
+
+            const mode = document.getElementById('portal-stay-mode').value;
+            const units = Math.max(1, Number(document.getElementById('portal-nights').value || 1));
+            const extraBeds = Number(document.getElementById('portal-extrabeds').value || 0);
+            const advancePaid = Math.max(0, Number(document.getElementById('portal-advance-amt').value || 0));
+
+            const unitRate = mode === 'Hourly' ? Math.round(room.rate * 0.25) : room.rate;
+            const roomTotal = unitRate * units;
+            const extraBedTotal = extraBeds * 300 * units;
+            const grandTotal = roomTotal + extraBedTotal;
+            const balanceAtDesk = Math.max(0, grandTotal - advancePaid);
+
+            const inDT = document.getElementById('portal-checkin').value;
+            const outDT = document.getElementById('portal-checkout').value;
+            const fmtIn = inDT ? new Date(inDT).toLocaleString('en-IN', { day: '2-digit', month: 'short', hour: '2-digit', minute: '2-digit' }) : '—';
+            const fmtOut = outDT ? new Date(outDT).toLocaleString('en-IN', { day: '2-digit', month: 'short', hour: '2-digit', minute: '2-digit' }) : '—';
+
+            document.getElementById('portal-summary-card').innerHTML = `
+                <div class="bg-slate-50 p-3 rounded-xl border border-slate-200 space-y-1">
+                    <div class="flex justify-between">
+                        <span class="text-slate-500">Selected Room:</span>
+                        <strong class="text-slate-900">Room ${room.number} (${room.type})</strong>
+                    </div>
+                    <div class="flex justify-between">
+                        <span class="text-slate-500">Stay Plan:</span>
+                        <strong class="text-emerald-800">${mode === 'Hourly' ? 'Day-Use / Hourly' : '24-Hr Nightly'} (${units} ${mode === 'Hourly' ? 'Hr' : 'Night'})</strong>
+                    </div>
+                    <div class="flex justify-between">
+                        <span class="text-slate-500">Check-In:</span>
+                        <span class="font-semibold text-slate-800">${fmtIn}</span>
+                    </div>
+                    <div class="flex justify-between">
+                        <span class="text-slate-500">Check-Out:</span>
+                        <span class="font-semibold text-slate-800">${fmtOut}</span>
+                    </div>
+                </div>
+
+                <div class="space-y-2 border-b border-slate-100 pb-3">
+                    <div class="flex justify-between">
+                        <span class="text-slate-600">Room Tariff (${units} × ${formatINR(unitRate)})</span>
+                        <span class="font-mono font-semibold">${formatINR(roomTotal)}</span>
+                    </div>
+                    ${extraBeds > 0 ? `
+                    <div class="flex justify-between">
+                        <span class="text-slate-600">Extra Mattress (${extraBeds} × ${units})</span>
+                        <span class="font-mono font-semibold">${formatINR(extraBedTotal)}</span>
+                    </div>` : ''}
+                    <div class="flex justify-between text-emerald-700">
+                        <span>Online Booking Fee</span>
+                        <span class="font-bold">FREE (₹0)</span>
+                    </div>
+                </div>
+
+                <div class="space-y-1.5">
+                    <div class="flex justify-between text-sm font-extrabold text-slate-900">
+                        <span>Estimated Total</span>
+                        <span class="font-mono text-emerald-900">${formatINR(grandTotal)}</span>
+                    </div>
+                    ${advancePaid > 0 ? `
+                    <div class="flex justify-between text-emerald-700 font-semibold">
+                        <span>Online Advance Entered</span>
+                        <span class="font-mono">- ${formatINR(advancePaid)}</span>
+                    </div>` : ''}
+                    <div class="flex justify-between text-xs font-bold bg-amber-50 text-amber-950 px-3 py-2 rounded-xl border border-amber-200">
+                        <span>Payable at Check-In Desk</span>
+                        <span class="font-mono text-sm">${formatINR(balanceAtDesk)}</span>
+                    </div>
+                </div>
+            `;
+        }
+
+        function handleOnlineBookingSubmit(e) {
+            e.preventDefault();
+            const room = rooms.find(r => r.id === portalSelectedRoomId) || rooms[0];
+            if (!room) return;
+
+            const mode = document.getElementById('portal-stay-mode').value;
+            const units = Math.max(1, Number(document.getElementById('portal-nights').value || 1));
+            const extraBeds = Number(document.getElementById('portal-extrabeds').value || 0);
+            const advancePaid = Math.max(0, Number(document.getElementById('portal-advance-amt').value || 0));
+            const upiUtr = document.getElementById('portal-upi-utr').value.trim();
+
+            const unitRate = mode === 'Hourly' ? Math.round(room.rate * 0.25) : room.rate;
+            const estimatedTotal = (unitRate * units) + (extraBeds * 300 * units);
+            const refNum = String(onlineRequests.length + 1).padStart(3, '0');
+            const refId = `WEB-2026-${refNum}`;
+
+            const newReq = {
+                id: 'web-' + Date.now(),
+                refId,
+                submittedAt: new Date().toISOString(),
+                roomId: room.id,
+                roomNumber: room.number,
+                roomType: room.type,
+                stayMode: mode,
+                checkIn: document.getElementById('portal-checkin').value,
+                checkOut: document.getElementById('portal-checkout').value,
+                nights: units,
+                tariff: unitRate,
+                extraBeds,
+                extraBedRate: 300,
+                guestName: document.getElementById('portal-guest-name').value.trim(),
+                phone: document.getElementById('portal-guest-phone').value.trim(),
+                city: document.getElementById('portal-guest-city').value.trim(),
+                vehicleNo: document.getElementById('portal-guest-vehicle').value.trim().toUpperCase(),
+                idType: document.getElementById('portal-guest-idtype').value,
+                adults: Number(document.getElementById('portal-adults').value || 2),
+                children: Number(document.getElementById('portal-children').value || 0),
+                specialNotes: document.getElementById('portal-notes').value.trim(),
+                advancePaid,
+                upiUtr,
+                estimatedTotal,
+                status: 'Pending',
+                handledBy: '',
+                rejectReason: ''
+            };
+
+            onlineRequests.unshift(newReq);
+            lastSubmittedOnlineRequest = newReq;
+
+            logAudit(
+                'Online Booking Received',
+                `Web reservation ${refId} submitted by ${newReq.guestName} (${newReq.phone}) for Room ${room.number} (${room.type}).`,
+                newReq.guestName,
+                'online-guest',
+                'Web Portal'
+            );
+            saveData();
+            updateOnlinePendingBadge();
+
+            // Display Confirmation Screen
+            document.getElementById('portal-booking-workspace').classList.add('hidden');
+            document.getElementById('portal-confirmation-view').classList.remove('hidden');
+            document.getElementById('conf-ref-id').textContent = refId;
+
+            const fmtIn = new Date(newReq.checkIn).toLocaleString('en-IN', { day: '2-digit', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit' });
+            const fmtOut = new Date(newReq.checkOut).toLocaleString('en-IN', { day: '2-digit', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit' });
+
+            document.getElementById('conf-details-summary').innerHTML = `
+                <div><span class="text-slate-400 block">Guest Name</span><strong class="text-slate-900">${newReq.guestName}</strong></div>
+                <div><span class="text-slate-400 block">Mobile Number</span><strong class="text-slate-900">${newReq.phone}</strong></div>
+                <div><span class="text-slate-400 block">Room Requested</span><strong class="text-emerald-800">Room ${newReq.roomNumber} (${newReq.roomType})</strong></div>
+                <div><span class="text-slate-400 block">Duration</span><strong class="text-slate-900">${newReq.nights} ${mode === 'Hourly' ? 'Hour(s)' : 'Night(s)'}</strong></div>
+                <div><span class="text-slate-400 block">Check-In</span><strong class="text-slate-900">${fmtIn}</strong></div>
+                <div><span class="text-slate-400 block">Check-Out</span><strong class="text-slate-900">${fmtOut}</strong></div>
+                <div><span class="text-slate-400 block">Estimated Total</span><strong class="font-mono text-slate-900">${formatINR(newReq.estimatedTotal)}</strong></div>
+                <div><span class="text-slate-400 block">Online Advance</span><strong class="font-mono text-emerald-700">${formatINR(newReq.advancePaid)} ${newReq.upiUtr ? '(' + newReq.upiUtr + ')' : ''}</strong></div>
+            `;
+
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+            lucide.createIcons();
+            showToast(`Online reservation ${refId} submitted!`);
+        }
+
+        function sendOnlineBookingReceiptWhatsApp() {
+            const req = lastSubmittedOnlineRequest;
+            if (!req) return;
+            const deskPhone = (settings.phone || '916385600986').split('/')[0].replace(/\D/g, '');
+            const waNumber = deskPhone.length === 10 ? '91' + deskPhone : deskPhone;
+
+            const msg = `*${settings.name} — Online Booking Request*\n` +
+                `• Booking Ref: *${req.refId}*\n` +
+                `• Guest: *${req.guestName}* (${req.phone})\n` +
+                `• Room: *Room ${req.roomNumber} (${req.roomType})*\n` +
+                `• Check-In: *${req.checkIn.replace('T', ' ')}*\n` +
+                `• Check-Out: *${req.checkOut.replace('T', ' ')}*\n` +
+                `• Estimated Total: *${formatINR(req.estimatedTotal)}*\n` +
+                (req.advancePaid > 0 ? `• Advance Paid: *${formatINR(req.advancePaid)}* (${req.upiUtr || 'UPI'})\n` : '') +
+                `\nPlease confirm my room reservation at SKM ROOMS, Ganguvarpatti.`;
+
+            window.open(`https://wa.me/${waNumber}?text=${encodeURIComponent(msg)}`, '_blank');
+        }
+
+        // =====================================================================
+        // DESK-SIDE ONLINE BOOKING REQUESTS QUEUE & APPROVAL WORKFLOW
+        // =====================================================================
+        function filterOnlineRequests(status) {
+            currentOnlineFilter = status;
+            document.querySelectorAll('.online-req-filter').forEach(btn => {
+                if (btn.dataset.status === status) {
+                    btn.className = 'online-req-filter px-3 py-1.5 rounded-xl text-xs font-bold bg-amber-500 text-emerald-950 transition';
+                } else {
+                    btn.className = 'online-req-filter px-3 py-1.5 rounded-xl text-xs font-bold bg-slate-100 text-slate-700 hover:bg-slate-200 transition';
+                }
+            });
+            renderOnlineRequestsQueue();
+        }
+
+        function renderOnlineRequestsQueue() {
+            const grid = document.getElementById('online-requests-grid');
+            const summaryText = document.getElementById('online-requests-summary-text');
+
+            const filtered = currentOnlineFilter === 'ALL'
+                ? onlineRequests
+                : onlineRequests.filter(r => r.status === currentOnlineFilter);
+
+            summaryText.textContent = `Showing ${filtered.length} ${currentOnlineFilter === 'ALL' ? '' : currentOnlineFilter.toLowerCase()} web request(s)`;
+
+            if (filtered.length === 0) {
+                grid.innerHTML = `
+                    <div class="col-span-full bg-white p-10 rounded-2xl border border-slate-200 text-center space-y-2">
+                        <i data-lucide="inbox" class="w-10 h-10 text-slate-300 mx-auto"></i>
+                        <p class="text-sm font-semibold text-slate-600">No ${currentOnlineFilter === 'ALL' ? '' : currentOnlineFilter.toLowerCase()} online booking requests found.</p>
+                    </div>
+                `;
+                lucide.createIcons();
+                return;
+            }
+
+            grid.innerHTML = filtered.map(req => {
+                const subTime = new Date(req.submittedAt).toLocaleString('en-IN', { day: '2-digit', month: 'short', hour: '2-digit', minute: '2-digit' });
+                const inFmt = new Date(req.checkIn).toLocaleString('en-IN', { day: '2-digit', month: 'short', hour: '2-digit', minute: '2-digit' });
+                const outFmt = new Date(req.checkOut).toLocaleString('en-IN', { day: '2-digit', month: 'short', hour: '2-digit', minute: '2-digit' });
+
+                let statusBadge = 'bg-amber-100 text-amber-900 border-amber-300';
+                if (req.status === 'Approved') statusBadge = 'bg-emerald-100 text-emerald-800 border-emerald-200';
+                if (req.status === 'Rejected') statusBadge = 'bg-rose-100 text-rose-800 border-rose-200';
+
+                return `
+                    <div class="bg-white rounded-2xl border border-slate-200 shadow-xs p-5 flex flex-col justify-between space-y-4">
+                        <div class="space-y-3">
+                            <div class="flex items-start justify-between gap-2 border-b border-slate-100 pb-3">
+                                <div>
+                                    <div class="flex items-center gap-2">
+                                        <span class="font-mono text-xs font-extrabold text-emerald-900 bg-emerald-50 px-2 py-0.5 rounded border border-emerald-200">${req.refId}</span>
+                                        <span class="text-[11px] text-slate-400">Received: ${subTime}</span>
+                                    </div>
+                                    <h3 class="text-base font-extrabold text-slate-900 mt-1">${req.guestName}</h3>
+                                    <p class="text-xs text-slate-600">${req.phone} • From <strong>${req.city || 'N/A'}</strong> ${req.vehicleNo ? '• <span class="font-mono">' + req.vehicleNo + '</span>' : ''}</p>
+                                </div>
+                                <span class="px-2.5 py-1 rounded-full text-xs font-bold border ${statusBadge}">${req.status}</span>
+                            </div>
+
+                            <div class="grid grid-cols-2 gap-2.5 text-xs bg-slate-50 p-3 rounded-xl border border-slate-200/80">
+                                <div>
+                                    <span class="text-[10px] font-bold uppercase text-slate-400 block">Requested Room</span>
+                                    <strong class="text-slate-900">Room ${req.roomNumber} (${req.roomType})</strong>
+                                </div>
+                                <div>
+                                    <span class="text-[10px] font-bold uppercase text-slate-400 block">Stay Plan</span>
+                                    <strong class="text-emerald-800">${req.nights} ${req.stayMode === 'Hourly' ? 'Hr(s)' : 'Night(s)'} • ${req.adults}A ${req.children > 0 ? req.children + 'C' : ''}</strong>
+                                </div>
+                                <div>
+                                    <span class="text-[10px] font-bold uppercase text-slate-400 block">Check-In</span>
+                                    <span class="font-semibold text-slate-800">${inFmt}</span>
+                                </div>
+                                <div>
+                                    <span class="text-[10px] font-bold uppercase text-slate-400 block">Check-Out</span>
+                                    <span class="font-semibold text-slate-800">${outFmt}</span>
+                                </div>
+                            </div>
+
+                            <div class="flex flex-wrap items-center justify-between gap-2 text-xs">
+                                <div>
+                                    <span class="text-slate-500">Est. Bill:</span>
+                                    <strong class="font-mono text-sm text-slate-900 ml-1">${formatINR(req.estimatedTotal)}</strong>
+                                </div>
+                                <div>
+                                    <span class="text-slate-500">Online Advance:</span>
+                                    <strong class="font-mono text-sm ${req.advancePaid > 0 ? 'text-emerald-700' : 'text-slate-500'} ml-1">
+                                        ${formatINR(req.advancePaid)} ${req.upiUtr ? '(' + req.upiUtr + ')' : ''}
+                                    </strong>
+                                </div>
+                            </div>
+
+                            ${req.specialNotes ? `
+                            <div class="bg-amber-50 border border-amber-200/80 text-amber-950 px-3 py-2 rounded-xl text-xs">
+                                <strong>Guest Note:</strong> ${req.specialNotes}
+                            </div>` : ''}
+                        </div>
+
+                        ${req.status === 'Pending' ? `
+                        <div class="pt-2 border-t border-slate-100 flex flex-wrap items-center gap-2">
+                            <button onclick="openApproveOnlineModal('${req.id}')" class="flex-1 py-2.5 px-3 bg-emerald-700 hover:bg-emerald-800 text-white text-xs font-extrabold rounded-xl shadow-xs flex items-center justify-center gap-1.5 transition cursor-pointer">
+                                <i data-lucide="check-circle-2" class="w-4 h-4"></i> Approve & Assign Room
+                            </button>
+                            <button onclick="rejectOnlineRequest('${req.id}')" class="py-2.5 px-3 bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 text-xs font-bold rounded-xl flex items-center justify-center gap-1 transition cursor-pointer">
+                                <i data-lucide="x-circle" class="w-4 h-4"></i> Reject
+                            </button>
+                        </div>` : `
+                        <div class="pt-2 border-t border-slate-100 text-[11px] text-slate-500 flex items-center justify-between">
+                            <span>Handled by <strong>${req.handledBy || 'Desk'}</strong></span>
+                            ${req.rejectReason ? `<span class="text-rose-600">${req.rejectReason}</span>` : ''}
+                        </div>`}
+                    </div>
+                `;
+            }).join('');
+
+            lucide.createIcons();
+        }
+
+        function openApproveOnlineModal(reqId) {
+            const req = onlineRequests.find(r => r.id === reqId);
+            if (!req) return;
+
+            document.getElementById('app-online-req-id').value = req.id;
+            document.getElementById('app-online-advance').value = req.advancePaid || 0;
+            document.getElementById('app-online-status').value = 'Reserved';
+
+            document.getElementById('app-online-guest-banner').innerHTML = `
+                <div class="flex justify-between">
+                    <strong>${req.guestName} (${req.refId})</strong>
+                    <span class="font-mono font-bold text-emerald-800">${formatINR(req.estimatedTotal)}</span>
+                </div>
+                <div class="text-slate-600">${req.phone} • ${req.nights} ${req.stayMode === 'Hourly' ? 'Hr(s)' : 'Night(s)'} • Check-In: ${req.checkIn.replace('T', ' ')}</div>
+                ${req.upiUtr ? `<div class="text-emerald-700 font-semibold">UPI Reference Provided: ${req.upiUtr}</div>` : ''}
+            `;
+
+            const roomSelect = document.getElementById('app-online-room-select');
+            roomSelect.innerHTML = rooms.map(r => {
+                const tag = r.status === 'Available' ? '✓ Available' : `(${r.status})`;
+                return `<option value="${r.id}">Room ${r.number} — ${r.type} (${formatINR(r.rate)}) ${tag}</option>`;
+            }).join('');
+
+            if (rooms.some(r => r.id === req.roomId)) {
+                roomSelect.value = req.roomId;
+            }
+
+            document.getElementById('approve-online-modal').classList.remove('hidden');
+            lucide.createIcons();
+        }
+
+        function confirmApproveOnlineRequest(e) {
+            e.preventDefault();
+            const reqId = document.getElementById('app-online-req-id').value;
+            const req = onlineRequests.find(r => r.id === reqId);
+            if (!req) return;
+
+            const roomId = document.getElementById('app-online-room-select').value;
+            const room = rooms.find(r => r.id === roomId);
+            if (!room) return;
+
+            const deskStatus = document.getElementById('app-online-status').value;
+            const verifiedAdvance = Math.max(0, Number(document.getElementById('app-online-advance').value || 0));
+            const todayStr = getLocalDateStr();
+            const nextInvoiceNum = String(bookings.length + 1).padStart(3, '0');
+
+            const initialPayments = verifiedAdvance > 0 ? [{
+                id: 'p-web-' + Date.now(),
+                date: todayStr,
+                timestamp: new Date().toISOString(),
+                amount: verifiedAdvance,
+                mode: 'UPI / GPay / PhonePe',
+                type: 'Payment',
+                recordedBy: currentSession.userName,
+                shift: currentSession.shift,
+                note: `Online Booking ${req.refId}${req.upiUtr ? ' (' + req.upiUtr + ')' : ''}`
+            }] : [];
+
+            const newBooking = {
+                id: 'bk-' + Date.now(),
+                invoiceNo: `SKM-2026-${nextInvoiceNum}`,
+                roomId: room.id,
+                roomNumber: room.number,
+                roomType: room.type,
+                stayMode: req.stayMode || 'Nightly',
+                guestName: req.guestName,
+                phone: req.phone,
+                idType: req.idType || 'Driving License',
+                idNumber: '',
+                idVerified: false,
+                vehicleNo: req.vehicleNo || '',
+                adults: req.adults || 2,
+                children: req.children || 0,
+                city: req.city || '',
+                specialNotes: `[Online ${req.refId}] ${req.specialNotes || ''}`.trim(),
+                checkIn: req.checkIn,
+                checkOut: req.checkOut,
+                nights: req.nights || 1,
+                tariff: req.tariff || room.rate,
+                extraBeds: req.extraBeds || 0,
+                extraBedRate: req.extraBedRate || 300,
+                addonItems: [],
+                services: 0,
+                discount: 0,
+                gstPercent: 0,
+                payments: initialPayments,
+                advancePaid: verifiedAdvance,
+                paymentMode: verifiedAdvance > 0 ? 'UPI / GPay / PhonePe' : 'Cash',
+                status: deskStatus,
+                billedBy: currentSession.userName,
+                shift: currentSession.shift,
+                billingDate: todayStr,
+                createdAt: new Date().toISOString()
+            };
+
+            room.status = deskStatus === 'Active' ? 'Occupied' : 'Reserved';
+            bookings.unshift(newBooking);
+
+            req.status = 'Approved';
+            req.handledBy = `${currentSession.userName} (${currentSession.shift})`;
+
+            logAudit(
+                'Online Booking Approved',
+                `Approved ${req.refId} (${req.guestName}) into Room ${room.number} as ${newBooking.invoiceNo} (${deskStatus}).`
+            );
+
+            saveData();
+            closeModal('approve-online-modal');
+            renderAll();
+            showToast(`Approved ${req.refId} and assigned Room ${room.number}!`);
+        }
+
+        function rejectOnlineRequest(reqId) {
+            const req = onlineRequests.find(r => r.id === reqId);
+            if (!req) return;
+
+            openConfirmModal(
+                `Reject Online Request ${req.refId}?`,
+                `Are you sure you want to reject/cancel the online reservation request from ${req.guestName} for Room ${req.roomNumber}?`,
+                () => {
+                    req.status = 'Rejected';
+                    req.handledBy = `${currentSession.userName} (${currentSession.shift})`;
+                    req.rejectReason = 'Rejected at front desk';
+
+                    logAudit('Online Booking Rejected', `Rejected online booking request ${req.refId} (${req.guestName}).`);
+                    saveData();
+                    renderAll();
+                    showToast(`Online request ${req.refId} rejected.`);
+                }
+            );
         }
 
         // =====================================================================
@@ -2453,7 +3529,6 @@
                 const oldFin = calculateFinancials(oldBooking);
                 let updatedPayments = [...(oldBooking.payments || [])];
 
-                // If Admin adjusted total paid directly in edit form, log adjustment entry
                 if (newAdvanceVal !== oldFin.paid) {
                     const diff = newAdvanceVal - oldFin.paid;
                     updatedPayments.push({
@@ -2513,7 +3588,6 @@
                 return;
             }
 
-            // Creating New Booking
             const nextInvoiceNum = String(bookings.length + 1).padStart(3, '0');
             const initialAdvance = Number(document.getElementById('bk-advance').value || 0);
             const initialMode = document.getElementById('bk-payment-mode').value;
@@ -2774,7 +3848,6 @@
             const selectedShift = document.getElementById('report-shift-filter').value;
             const selectedEmployee = document.getElementById('report-employee-filter').value;
 
-            // Populate Employee Filter Dropdown dynamically
             const empFilterEl = document.getElementById('report-employee-filter');
             const currentEmpVal = empFilterEl.value;
             const uniqueStaff = new Set(employees.map(e => e.name));
@@ -2802,7 +3875,6 @@
             document.getElementById('report-subtitle').textContent = `Date: ${dateLabel} • Shift: ${selectedShift} • Staff: ${selectedEmployee}`;
             document.getElementById('report-scope-badge').textContent = `${reportBookings.length} Bill(s) Recorded`;
 
-            // Group by Employee + Shift (computing Cash, UPI/Card/Bank, and Refunds from split payments)
             const summaryMap = {};
             reportBookings.forEach(b => {
                 const empName = b.billedBy || 'Staff';
@@ -2896,7 +3968,6 @@
                 }).join('');
             }
 
-            // Render Itemized Table
             const tbody = document.getElementById('shift-report-tbody');
             const tfoot = document.getElementById('shift-report-tfoot');
             document.getElementById('report-table-count').textContent = `${reportBookings.length} Bill(s)`;
@@ -2948,7 +4019,6 @@
             renderShiftHandoversTable();
         }
 
-        // Shift Handover Cash Drawer Tally Logic
         function getSystemExpectedCashForShift(dateStr, shiftName) {
             let expectedCash = 0;
             bookings.forEach(b => {
@@ -3098,7 +4168,6 @@
             document.getElementById('inv-edit-discount').value = b.discount;
             document.getElementById('inv-nights-label').textContent = b.stayMode === 'Hourly' ? 'Hours' : 'Nights';
 
-            // Lock controls if settled and user is Employee
             ['inv-edit-nights', 'inv-edit-discount', 'inv-custom-addon-desc', 'inv-custom-addon-amt'].forEach(id => {
                 document.getElementById(id).disabled = isLocked;
             });
@@ -3135,7 +4204,6 @@
             lucide.createIcons();
         }
 
-        // One-Tap Preset Add-on inside Folio
         function quickAddPreset(desc, amount) {
             const b = bookings.find(item => item.id === activeInvoiceBookingId);
             if (!b) return;
@@ -3180,7 +4248,6 @@
             showToast(`Added ${desc} (${formatINR(amt)}).`);
         }
 
-        // Split Payment & Refund Entry Recorder
         function recordSplitPaymentEntry() {
             const b = bookings.find(item => item.id === activeInvoiceBookingId);
             if (!b) return;
@@ -3232,7 +4299,6 @@
             document.getElementById('inv-split-summary-badge').textContent =
                 `Net Paid: ${formatINR(fin.paid)} | Balance Due: ${formatINR(fin.balanceDue)}`;
 
-            // Pre-fill remaining balance in payment input if balance > 0
             if (fin.balanceDue > 0) {
                 document.getElementById('pay-entry-amount').placeholder = fin.balanceDue;
             }
@@ -3302,7 +4368,6 @@
                 day: '2-digit', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit'
             });
 
-            // Build itemized rows including detailed add-ons
             let itemRowsHTML = `
                 <tr>
                     <td class="py-2.5 text-slate-500">1</td>
@@ -3353,13 +4418,11 @@
                 `;
             }
 
-            // Payment breakdown summary line
             const paymentBreakdown = (b.payments || []).map(p =>
                 `${p.type === 'Refund' ? 'Refund' : p.mode}: ${p.type === 'Refund' ? '-' : ''}${formatINR(p.amount)}`
             ).join(' | ');
 
             container.innerHTML = `
-                <!-- Letterhead -->
                 <div class="flex flex-col sm:flex-row justify-between items-start border-b-2 border-emerald-900 pb-4 gap-4">
                     <div>
                         <h2 class="text-2xl font-extrabold text-emerald-950 tracking-tight">${settings.name}</h2>
@@ -3377,7 +4440,6 @@
                     </div>
                 </div>
 
-                <!-- Guest & Stay Grid -->
                 <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 py-4 border-b border-slate-200 text-xs">
                     <div class="space-y-1">
                         <p class="text-[10px] font-bold uppercase tracking-wider text-slate-400">Billed To Guest</p>
@@ -3396,7 +4458,6 @@
                     </div>
                 </div>
 
-                <!-- Itemized Table -->
                 <table class="w-full text-left border-collapse my-4 text-xs">
                     <thead>
                         <tr class="border-b border-slate-300 text-slate-500 uppercase text-[10px]">
@@ -3412,7 +4473,6 @@
                     </tbody>
                 </table>
 
-                <!-- Totals Summary -->
                 <div class="flex flex-col sm:flex-row justify-between items-start gap-4 border-t border-slate-200 pt-3">
                     <div class="text-[11px] text-slate-500 max-w-sm space-y-1">
                         ${paymentBreakdown ? `<p><strong class="text-slate-700">Payment Log:</strong> ${paymentBreakdown}</p>` : ''}
@@ -3448,7 +4508,6 @@
                     </div>
                 </div>
 
-                <!-- Signatures & Footer -->
                 <div class="mt-8 pt-6 border-t border-dashed border-slate-300 flex flex-col sm:flex-row justify-between items-end gap-4 text-[11px] text-slate-500">
                     <div class="max-w-sm">
                         <p class="font-semibold text-slate-700">${settings.footerNote}</p>
@@ -3473,7 +4532,6 @@
             if (!b) return;
 
             const fin = calculateFinancials(b);
-            // If there is remaining balance due, record final settlement payment entry automatically
             if (fin.balanceDue > 0) {
                 const settleMode = document.getElementById('pay-entry-mode').value || 'Cash';
                 if (!Array.isArray(b.payments)) b.payments = [];
@@ -3769,7 +4827,7 @@
                 const dt = new Date(a.timestamp).toLocaleString('en-IN', {
                     day: '2-digit', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit', second: '2-digit'
                 });
-                const isWarning = a.action.includes('Delete') || a.action.includes('Edit') || a.action.includes('Refund');
+                const isWarning = a.action.includes('Delete') || a.action.includes('Edit') || a.action.includes('Refund') || a.action.includes('Reject');
                 return `
                     <tr class="hover:bg-slate-50">
                         <td class="py-2.5 px-4 font-mono text-[11px] text-slate-500 whitespace-nowrap">${dt}</td>
@@ -3800,6 +4858,7 @@
             document.getElementById('set-gstin').value = settings.gstin || '';
             document.getElementById('set-admin-pin').value = settings.adminPin || '1234';
             document.getElementById('set-footer').value = settings.footerNote;
+            document.getElementById('settings-booking-url').value = getOnlineBookingShareURL();
             document.getElementById('settings-modal').classList.remove('hidden');
             lucide.createIcons();
         }
@@ -3831,6 +4890,7 @@
                 settings,
                 rooms,
                 bookings,
+                onlineRequests,
                 employees,
                 shiftHandovers,
                 auditLogs
@@ -3866,6 +4926,7 @@
                     settings = parsed.settings || settings;
                     rooms = parsed.rooms;
                     bookings = parsed.bookings;
+                    onlineRequests = parsed.onlineRequests || [];
                     employees = parsed.employees || employees;
                     shiftHandovers = parsed.shiftHandovers || [];
                     auditLogs = parsed.auditLogs || [];
@@ -3928,7 +4989,7 @@
             applyRolePermissionsToUI();
             renderAll();
             closeModal('settings-modal');
-            showToast('Sample data, staff & default rooms restored.');
+            showToast('Sample data, online bookings, staff & default rooms restored.');
         }
 
         // =====================================================================
@@ -3940,7 +5001,7 @@
                 return;
             }
 
-            ['dashboard', 'bookings', 'shiftreport', 'quickbill', 'auditlog'].forEach(t => {
+            ['dashboard', 'onlinerequests', 'bookings', 'shiftreport', 'quickbill', 'auditlog'].forEach(t => {
                 document.getElementById(`view-${t}`).classList.add('hidden');
                 const btn = document.getElementById(`tab-${t}`);
                 btn.classList.remove('bg-white', 'text-emerald-950', 'shadow-sm');
@@ -3956,6 +5017,7 @@
             activeBtn.classList.remove('text-emerald-100', 'text-amber-200', 'hover:bg-emerald-800/60');
             activeBtn.classList.add('bg-white', 'text-emerald-950', 'shadow-sm');
 
+            if (tabName === 'onlinerequests') renderOnlineRequestsQueue();
             if (tabName === 'shiftreport') renderShiftReport();
             if (tabName === 'bookings') renderBookingsTable();
             if (tabName === 'auditlog') renderAuditLog();
