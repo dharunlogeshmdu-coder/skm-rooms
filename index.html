@@ -743,7 +743,7 @@
                             <i data-lucide="phone-call" class="w-3.5 h-3.5 text-amber-400"></i>
                             <span id="portal-phone-text">+91 63856 00986</span>
                         </a>
-                        <button id="btn-back-to-desk" onclick="exitOnlineBookingPortal()" class="px-3.5 py-2 bg-white/10 hover:bg-white/20 border border-white/20 text-white text-xs font-bold rounded-xl flex items-center gap-1.5 transition cursor-pointer">
+                        <button id="btn-back-to-desk" onclick="exitOnlineBookingPortal()" class="hidden px-3.5 py-2 bg-white/10 hover:bg-white/20 border border-white/20 text-white text-xs font-bold rounded-xl flex items-center gap-1.5 transition cursor-pointer">
                             <i data-lucide="arrow-left" class="w-3.5 h-3.5"></i>
                             <span>Back to Staff Desk</span>
                         </button>
@@ -2401,9 +2401,14 @@
             document.getElementById('desk-app-shell').classList.add('hidden');
             document.getElementById('online-portal-shell').classList.remove('hidden');
 
-            // Show "Back to Staff Desk" button so staff can return anytime
+            // Hide "Back to Staff Desk" when opened via direct booking link (?mode=book or #online-booking)
+            // Only show it when staff/admin manually previews the portal from the desk dashboard
             const backBtn = document.getElementById('btn-back-to-desk');
-            backBtn.classList.remove('hidden');
+            if (directLinkMode) {
+                backBtn.classList.add('hidden');
+            } else {
+                backBtn.classList.remove('hidden');
+            }
 
             resetOnlineBookingPortalForm();
             window.scrollTo({ top: 0, behavior: 'smooth' });
