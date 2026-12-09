@@ -1,0 +1,2069 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SKM Mahal — Accounting Ledger, Billing & Analytics</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Chart.js for Business Analytics -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <!-- Google Fonts: Inter & Playfair Display -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=Playfair+Display:wght@600;700&display=swap" rel="stylesheet">
+    <!-- Font Awesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                        serif: ['Playfair Display', 'serif'],
+                    },
+                    colors: {
+                        royal: {
+                            800: '#162038',
+                            900: '#0f172a',
+                            950: '#090d16',
+                        },
+                        bronze: {
+                            700: '#78350f',
+                            800: '#451a03',
+                            900: '#2b1608',
+                        },
+                        gold: {
+                            50: '#fefce8',
+                            100: '#fef9c3',
+                            300: '#fde047',
+                            400: '#facc15',
+                            500: '#d4af37',
+                            600: '#b48a1e',
+                            700: '#8c6812',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        .tabular-nums { font-variant-numeric: tabular-nums; }
+        /* Custom Scrollbar */
+        ::-webkit-scrollbar { width: 6px; height: 6px; }
+        ::-webkit-scrollbar-track { background: #f1f5f9; }
+        ::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 9999px; }
+        ::-webkit-scrollbar-thumb:hover { background: #94a3b8; }
+
+        /* Print Media Styles for Clean Invoice Printing */
+        @media print {
+            body * {
+                visibility: hidden;
+            }
+            #printable-invoice-area, #printable-invoice-area * {
+                visibility: visible;
+            }
+            #printable-invoice-area {
+                position: fixed;
+                left: 0;
+                top: 0;
+                width: 100%;
+                margin: 0;
+                padding: 20px;
+                box-shadow: none !important;
+                border: none !important;
+                background: white !important;
+            }
+            .no-print {
+                display: none !important;
+            }
+        }
+    </style>
+</head>
+<body class="bg-slate-50 text-slate-800 antialiased selection:bg-gold-100 selection:text-royal-900">
+
+    <!-- Toast Notification Container -->
+    <div id="toast-container" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 no-print"></div>
+
+    <!-- Top Navigation Bar (Matches Custom SKM Mahal Navy & Bronze Gold Brand Palette) -->
+    <header class="bg-gradient-to-r from-royal-950 via-royal-900 to-bronze-900 text-white shadow-xl sticky top-0 z-40 no-print border-b-2 border-gold-500/60">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between py-3 gap-3">
+                <!-- Brand Identity with Custom SKM Mahal Emblem SVG -->
+                <div class="flex items-center justify-between">
+                    <div class="flex items-center gap-3.5">
+                        <!-- Custom SKM Mahal Emblem SVG -->
+                        <svg class="h-12 sm:h-14 w-auto shrink-0 drop-shadow-md" viewBox="0 0 360 112" fill="none" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="SKM Mahal Logo">
+                            <defs>
+                                <linearGradient id="navBgGrad" x1="0" y1="0" x2="360" y2="112" gradientUnits="userSpaceOnUse">
+                                    <stop offset="0%" stop-color="#0f172a"/>
+                                    <stop offset="65%" stop-color="#171722"/>
+                                    <stop offset="100%" stop-color="#3b1d0a"/>
+                                </linearGradient>
+                                <linearGradient id="navGoldGrad" x1="0" y1="0" x2="360" y2="112" gradientUnits="userSpaceOnUse">
+                                    <stop offset="0%" stop-color="#d4af37"/>
+                                    <stop offset="50%" stop-color="#fde047"/>
+                                    <stop offset="100%" stop-color="#b48a1e"/>
+                                </linearGradient>
+                                <linearGradient id="navTrunkGrad" x1="0" y1="45" x2="0" y2="96" gradientUnits="userSpaceOnUse">
+                                    <stop offset="0%" stop-color="#f59e0b"/>
+                                    <stop offset="100%" stop-color="#78350f"/>
+                                </linearGradient>
+                            </defs>
+                            <!-- Outer Dark Navy-Bronze Capsule -->
+                            <rect x="2" y="2" width="356" height="108" rx="22" fill="url(#navBgGrad)" stroke="url(#navGoldGrad)" stroke-width="3"/>
+                            <!-- Inner Concentric Gold Frame -->
+                            <rect x="18" y="13" width="324" height="86" rx="16" stroke="url(#navGoldGrad)" stroke-width="2" stroke-opacity="0.85"/>
+                            <!-- Ground Horizon Line -->
+                            <path d="M36 93 Q180 88 324 93" stroke="url(#navGoldGrad)" stroke-width="1.5" stroke-linecap="round"/>
+
+                            <!-- Left Palm Tree 1 -->
+                            <path d="M44 91 Q41 68 45 48" stroke="url(#navTrunkGrad)" stroke-width="3.5" stroke-linecap="round"/>
+                            <circle cx="43" cy="50" r="2.5" fill="#f59e0b"/>
+                            <circle cx="47" cy="50" r="2.5" fill="#d97706"/>
+                            <path d="M45 48 C35 42, 27 46, 25 53" stroke="#10b981" stroke-width="2.6" stroke-linecap="round"/>
+                            <path d="M45 48 C37 37, 29 37, 25 43" stroke="#059669" stroke-width="2.6" stroke-linecap="round"/>
+                            <path d="M45 48 C53 38, 61 39, 64 46" stroke="#10b981" stroke-width="2.6" stroke-linecap="round"/>
+                            <path d="M45 48 C54 44, 61 48, 62 55" stroke="#059669" stroke-width="2.6" stroke-linecap="round"/>
+
+                            <!-- Left Palm Tree 2 -->
+                            <path d="M77 91 Q80 63 76 41" stroke="url(#navTrunkGrad)" stroke-width="3.8" stroke-linecap="round"/>
+                            <circle cx="74" cy="43" r="2.6" fill="#f59e0b"/>
+                            <circle cx="78" cy="43" r="2.6" fill="#d97706"/>
+                            <path d="M76 41 C65 34, 57 38, 54 46" stroke="#10b981" stroke-width="2.8" stroke-linecap="round"/>
+                            <path d="M76 41 C67 29, 59 29, 55 36" stroke="#059669" stroke-width="2.8" stroke-linecap="round"/>
+                            <path d="M76 41 C85 30, 93 31, 97 38" stroke="#10b981" stroke-width="2.8" stroke-linecap="round"/>
+                            <path d="M76 41 C86 36, 94 41, 95 48" stroke="#059669" stroke-width="2.8" stroke-linecap="round"/>
+
+                            <!-- Right Palm Tree 1 -->
+                            <path d="M279 91 Q276 63 280 41" stroke="url(#navTrunkGrad)" stroke-width="3.8" stroke-linecap="round"/>
+                            <circle cx="278" cy="43" r="2.6" fill="#f59e0b"/>
+                            <circle cx="282" cy="43" r="2.6" fill="#d97706"/>
+                            <path d="M280 41 C269 34, 261 38, 258 46" stroke="#10b981" stroke-width="2.8" stroke-linecap="round"/>
+                            <path d="M280 41 C271 29, 263 29, 259 36" stroke="#059669" stroke-width="2.8" stroke-linecap="round"/>
+                            <path d="M280 41 C289 30, 297 31, 301 38" stroke="#10b981" stroke-width="2.8" stroke-linecap="round"/>
+                            <path d="M280 41 C290 36, 298 41, 299 48" stroke="#059669" stroke-width="2.8" stroke-linecap="round"/>
+
+                            <!-- Right Palm Tree 2 -->
+                            <path d="M314 91 Q317 68 313 48" stroke="url(#navTrunkGrad)" stroke-width="3.5" stroke-linecap="round"/>
+                            <circle cx="311" cy="50" r="2.5" fill="#f59e0b"/>
+                            <circle cx="315" cy="50" r="2.5" fill="#d97706"/>
+                            <path d="M313 48 C303 42, 295 46, 293 53" stroke="#10b981" stroke-width="2.6" stroke-linecap="round"/>
+                            <path d="M313 48 C305 37, 297 37, 293 43" stroke="#059669" stroke-width="2.6" stroke-linecap="round"/>
+                            <path d="M313 48 C321 38, 329 39, 332 46" stroke="#10b981" stroke-width="2.6" stroke-linecap="round"/>
+                            <path d="M313 48 C322 44, 329 48, 330 55" stroke="#059669" stroke-width="2.6" stroke-linecap="round"/>
+
+                            <!-- Center Gold Plaque -->
+                            <rect x="108" y="21" width="144" height="68" rx="14" fill="#0f172a" stroke="url(#navGoldGrad)" stroke-width="2.5"/>
+                            <!-- Bold Gold Serif SKM Text -->
+                            <text x="180" y="61" text-anchor="middle" fill="url(#navGoldGrad)" font-family="'Playfair Display', Georgia, serif" font-weight="800" font-size="38" letter-spacing="2">SKM</text>
+                            <!-- Warm Bronze Pill with MAHAL -->
+                            <rect x="131" y="67" width="98" height="17" rx="8.5" fill="#854d0e"/>
+                            <text x="180" y="79.5" text-anchor="middle" fill="#ffffff" font-family="'Inter', sans-serif" font-weight="800" font-size="11.5" letter-spacing="3.2">MAHAL</text>
+                        </svg>
+
+                        <div>
+                            <div class="flex items-center gap-2">
+                                <h1 class="font-serif text-lg sm:text-xl font-bold tracking-wide text-white">SKM MAHAL</h1>
+                                <span class="text-[10px] uppercase tracking-widest bg-gold-500/20 text-gold-300 border border-gold-400/40 px-2 py-0.5 rounded-full font-semibold">ERP & Ledger</span>
+                            </div>
+                            <p class="text-xs text-amber-200/90 mt-0.5">
+                                <i class="fa-solid fa-location-dot text-gold-400 mr-1"></i>SH 156, Genguvarpatti, Theni - 625203, Tamil Nadu
+                            </p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Navigation Tabs -->
+                <nav class="flex items-center gap-1.5 overflow-x-auto pb-1 lg:pb-0" id="main-nav">
+                    <button onclick="switchTab('dashboard')" data-tab="dashboard" class="nav-btn active flex items-center gap-2 px-3.5 py-2 rounded-xl text-sm font-semibold transition-all whitespace-nowrap bg-gradient-to-r from-gold-400 to-gold-500 text-royal-950 shadow-sm">
+                        <i class="fa-solid fa-chart-pie text-royal-900"></i>
+                        <span>Analytics & KPI</span>
+                    </button>
+                    <button onclick="switchTab('billing')" data-tab="billing" class="nav-btn flex items-center gap-2 px-3.5 py-2 rounded-xl text-sm font-medium transition-all whitespace-nowrap text-slate-200 hover:bg-white/10">
+                        <i class="fa-solid fa-file-invoice-dollar text-gold-400"></i>
+                        <span>Booking & Billing</span>
+                    </button>
+                    <button onclick="switchTab('ledger')" data-tab="ledger" class="nav-btn flex items-center gap-2 px-3.5 py-2 rounded-xl text-sm font-medium transition-all whitespace-nowrap text-slate-200 hover:bg-white/10">
+                        <i class="fa-solid fa-book-open text-gold-400"></i>
+                        <span>Accounting Ledger</span>
+                    </button>
+                    <button onclick="switchTab('schedule')" data-tab="schedule" class="nav-btn flex items-center gap-2 px-3.5 py-2 rounded-xl text-sm font-medium transition-all whitespace-nowrap text-slate-200 hover:bg-white/10">
+                        <i class="fa-solid fa-calendar-check text-gold-400"></i>
+                        <span>Schedule & Deposits</span>
+                        <span id="nav-pending-badge" class="hidden ml-1 bg-amber-400 text-royal-950 text-xs font-bold px-1.5 py-0.5 rounded-full">0</span>
+                    </button>
+                </nav>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Workspace Container -->
+    <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
+
+        <!-- ===================================================================== -->
+        <!-- TAB 1: DASHBOARD & FINANCIAL ANALYTICS                                -->
+        <!-- ===================================================================== -->
+        <section id="tab-dashboard" class="tab-content space-y-6">
+            <!-- Top Action & Period Bar -->
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 bg-white p-4 rounded-2xl border border-slate-200/80 shadow-sm">
+                <div>
+                    <h2 class="text-lg font-bold text-royal-900">Financial Performance & Occupancy Overview</h2>
+                    <p class="text-xs text-slate-500">SKM Mahal • Genguvarpatti, Theni — Real-time revenue, operational costs & Muhurtham analytics</p>
+                </div>
+                <div class="flex flex-wrap items-center gap-2">
+                    <button onclick="switchTab('billing')" class="inline-flex items-center gap-2 px-4 py-2 bg-royal-900 hover:bg-royal-800 text-gold-300 border border-gold-500/30 text-sm font-semibold rounded-xl shadow-sm transition">
+                        <i class="fa-solid fa-plus text-gold-400"></i> New Hall Booking / Bill
+                    </button>
+                    <button onclick="openExpenseModal()" class="inline-flex items-center gap-2 px-4 py-2 bg-slate-100 hover:bg-slate-200 text-slate-700 text-sm font-medium rounded-xl transition">
+                        <i class="fa-solid fa-receipt text-rose-600"></i> Log Expense
+                    </button>
+                </div>
+            </div>
+
+            <!-- 5 KPI Summary Cards -->
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-4">
+                <!-- Total Revenue -->
+                <div class="bg-white p-5 rounded-2xl border border-slate-200/80 shadow-sm hover:shadow-md transition relative overflow-hidden">
+                    <div class="flex items-center justify-between mb-2">
+                        <span class="text-xs font-semibold uppercase tracking-wider text-slate-500">Total Revenue</span>
+                        <div class="w-9 h-9 rounded-xl bg-emerald-50 text-emerald-600 flex items-center justify-center">
+                            <i class="fa-solid fa-indian-rupee-sign"></i>
+                        </div>
+                    </div>
+                    <div id="kpi-revenue" class="text-2xl font-extrabold text-royal-900 tabular-nums">₹0</div>
+                    <p class="text-xs text-emerald-600 mt-1.5 font-medium flex items-center gap-1">
+                        <i class="fa-solid fa-arrow-trend-up"></i> <span id="kpi-collected-sub">₹0 actually realized</span>
+                    </p>
+                </div>
+
+                <!-- Total Expenses -->
+                <div class="bg-white p-5 rounded-2xl border border-slate-200/80 shadow-sm hover:shadow-md transition">
+                    <div class="flex items-center justify-between mb-2">
+                        <span class="text-xs font-semibold uppercase tracking-wider text-slate-500">Total Expenses</span>
+                        <div class="w-9 h-9 rounded-xl bg-rose-50 text-rose-600 flex items-center justify-center">
+                            <i class="fa-solid fa-bolt"></i>
+                        </div>
+                    </div>
+                    <div id="kpi-expenses" class="text-2xl font-extrabold text-royal-900 tabular-nums">₹0</div>
+                    <p class="text-xs text-slate-500 mt-1.5" id="kpi-expense-ratio">0% of total revenue</p>
+                </div>
+
+                <!-- Net Profit -->
+                <div class="bg-gradient-to-br from-royal-900 via-royal-900 to-bronze-900 text-white p-5 rounded-2xl shadow-md border border-gold-500/30 hover:shadow-lg transition">
+                    <div class="flex items-center justify-between mb-2">
+                        <span class="text-xs font-semibold uppercase tracking-wider text-amber-200/80">Net Operating Profit</span>
+                        <div class="w-9 h-9 rounded-xl bg-gold-500/20 text-gold-400 flex items-center justify-center">
+                            <i class="fa-solid fa-sack-dollar"></i>
+                        </div>
+                    </div>
+                    <div id="kpi-profit" class="text-2xl font-extrabold text-white tabular-nums">₹0</div>
+                    <p class="text-xs text-gold-400 mt-1.5 font-medium" id="kpi-margin">0% Net Margin</p>
+                </div>
+
+                <!-- Pending Balances -->
+                <div class="bg-white p-5 rounded-2xl border border-slate-200/80 shadow-sm hover:shadow-md transition">
+                    <div class="flex items-center justify-between mb-2">
+                        <span class="text-xs font-semibold uppercase tracking-wider text-slate-500">Pending Dues</span>
+                        <div class="w-9 h-9 rounded-xl bg-amber-50 text-amber-600 flex items-center justify-center">
+                            <i class="fa-solid fa-clock-rotate-left"></i>
+                        </div>
+                    </div>
+                    <div id="kpi-pending" class="text-2xl font-extrabold text-amber-600 tabular-nums">₹0</div>
+                    <p class="text-xs text-slate-500 mt-1.5" id="kpi-pending-count">0 bills awaiting balance</p>
+                </div>
+
+                <!-- Upcoming Bookings & Deposits -->
+                <div class="bg-white p-5 rounded-2xl border border-slate-200/80 shadow-sm hover:shadow-md transition">
+                    <div class="flex items-center justify-between mb-2">
+                        <span class="text-xs font-semibold uppercase tracking-wider text-slate-500">Upcoming Events</span>
+                        <div class="w-9 h-9 rounded-xl bg-gold-50 text-gold-700 flex items-center justify-center">
+                            <i class="fa-solid fa-calendar-day"></i>
+                        </div>
+                    </div>
+                    <div id="kpi-upcoming" class="text-2xl font-extrabold text-royal-900 tabular-nums">0</div>
+                    <p class="text-xs text-gold-700 mt-1.5 font-medium" id="kpi-deposits-held">₹0 refundable deposits held</p>
+                </div>
+            </div>
+
+            <!-- Charts Row 1: Monthly Revenue vs Expenses + Event Type Revenue -->
+            <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+                <div class="lg:col-span-2 bg-white p-5 rounded-2xl border border-slate-200/80 shadow-sm">
+                    <div class="flex items-center justify-between mb-4">
+                        <div>
+                            <h3 class="font-bold text-slate-900">Monthly Revenue vs. Operational Expenses</h3>
+                            <p class="text-xs text-slate-500">Comparison of hall rental income and facility overheads (INR ₹)</p>
+                        </div>
+                        <span class="text-xs font-semibold px-2.5 py-1 rounded-lg bg-slate-100 text-slate-600">FY 2026-27</span>
+                    </div>
+                    <div class="h-72 relative">
+                        <canvas id="revenueExpenseChart"></canvas>
+                    </div>
+                </div>
+
+                <div class="bg-white p-5 rounded-2xl border border-slate-200/80 shadow-sm">
+                    <div class="mb-4">
+                        <h3 class="font-bold text-slate-900">Revenue by Event Category</h3>
+                        <p class="text-xs text-slate-500">Share of income across function types</p>
+                    </div>
+                    <div class="h-60 relative flex items-center justify-center">
+                        <canvas id="eventTypeChart"></canvas>
+                    </div>
+                    <div id="event-type-legend" class="mt-3 grid grid-cols-2 gap-1.5 text-xs"></div>
+                </div>
+            </div>
+
+            <!-- Charts Row 2: Expense Breakdown + Muhurtham & Mahal Business Insights -->
+            <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+                <div class="bg-white p-5 rounded-2xl border border-slate-200/80 shadow-sm">
+                    <div class="mb-4">
+                        <h3 class="font-bold text-slate-900">Expense Category Distribution</h3>
+                        <p class="text-xs text-slate-500">EB bills, generator diesel, housekeeping & repairs</p>
+                    </div>
+                    <div class="h-60 relative">
+                        <canvas id="expenseCategoryChart"></canvas>
+                    </div>
+                </div>
+
+                <!-- SKM Mahal Operational & Seasonal Insights -->
+                <div class="lg:col-span-2 bg-white p-5 rounded-2xl border border-slate-200/80 shadow-sm flex flex-col justify-between">
+                    <div>
+                        <div class="flex items-center justify-between mb-4">
+                            <div>
+                                <h3 class="font-bold text-royal-900">SKM Mahal Occupancy & Yield Insights</h3>
+                                <p class="text-xs text-slate-500">Key performance benchmarks for Kalyana Mandapam operations (Genguvarpatti, Theni)</p>
+                            </div>
+                            <span class="text-xs font-semibold text-royal-900 bg-gold-100 px-3 py-1 rounded-full border border-gold-400/50">
+                                <i class="fa-solid fa-sparkles text-gold-600 mr-1"></i> Smart Analytics
+                            </span>
+                        </div>
+
+                        <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 mb-5">
+                            <div class="p-4 rounded-xl bg-slate-50 border border-slate-200/70">
+                                <span class="text-xs text-slate-500 font-medium">Avg. Revenue / Booking</span>
+                                <div id="insight-avg-booking" class="text-xl font-bold text-royal-900 mt-1 tabular-nums">₹0</div>
+                                <span class="text-[11px] text-emerald-600 font-medium">Incl. A/C & Add-ons</span>
+                            </div>
+                            <div class="p-4 rounded-xl bg-slate-50 border border-slate-200/70">
+                                <span class="text-xs text-slate-500 font-medium">Muhurtham Peak Occupancy</span>
+                                <div id="insight-peak-occ" class="text-xl font-bold text-bronze-700 mt-1 tabular-nums">84%</div>
+                                <span class="text-[11px] text-slate-500">Thai, Vaikasi, Aavani & Karthigai</span>
+                            </div>
+                            <div class="p-4 rounded-xl bg-slate-50 border border-slate-200/70">
+                                <span class="text-xs text-slate-500 font-medium">Add-on Upsell Contribution</span>
+                                <div id="insight-addon-share" class="text-xl font-bold text-gold-700 mt-1 tabular-nums">0%</div>
+                                <span class="text-[11px] text-slate-500">A/C, Dining, Decor & Genset</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Actionable Smart Recommendations -->
+                    <div class="bg-amber-50/80 border border-gold-500/40 rounded-xl p-4">
+                        <h4 class="text-xs font-bold uppercase tracking-wider text-bronze-900 mb-2 flex items-center gap-1.5">
+                            <i class="fa-solid fa-lightbulb text-gold-600"></i> Revenue Optimization & Control Alerts
+                        </h4>
+                        <ul id="smart-recommendations" class="text-xs text-slate-800 space-y-1.5">
+                            <!-- Dynamically populated -->
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ===================================================================== -->
+        <!-- TAB 2: EVENT BOOKING & BILLING GENERATOR                              -->
+        <!-- ===================================================================== -->
+        <section id="tab-billing" class="tab-content hidden space-y-6">
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+
+                <!-- Left Column: Itemized Billing Form (7 cols) -->
+                <div class="lg:col-span-7 bg-white p-6 rounded-2xl border border-slate-200/80 shadow-sm space-y-5 no-print">
+                    <div class="flex items-center justify-between border-b border-slate-100 pb-4">
+                        <div>
+                            <h2 class="text-lg font-bold text-royal-900">Create SKM Mahal Booking & Invoice</h2>
+                            <p class="text-xs text-slate-500">Generate itemized hall rental bill & auto-post receipts to the Accounting Ledger</p>
+                        </div>
+                        <button type="button" onclick="resetBillingForm()" class="text-xs font-medium text-slate-600 hover:text-royal-900 bg-slate-100 hover:bg-gold-100 px-3 py-1.5 rounded-lg transition">
+                            <i class="fa-solid fa-rotate-right mr-1"></i> Reset Form
+                        </button>
+                    </div>
+
+                    <!-- Conflict Warning Banner -->
+                    <div id="booking-conflict-alert" class="hidden p-3.5 rounded-xl bg-rose-50 border border-rose-200 text-rose-800 text-xs flex items-start gap-2.5">
+                        <i class="fa-solid fa-triangle-exclamation text-rose-600 text-base mt-0.5"></i>
+                        <div>
+                            <p class="font-bold">Date / Slot Conflict Detected!</p>
+                            <p id="booking-conflict-text">SKM Mahal already has a booking on this date and slot.</p>
+                        </div>
+                    </div>
+
+                    <form id="billing-form" onsubmit="saveAndRecordBill(event)" class="space-y-5">
+                        <!-- Customer & Event Metadata -->
+                        <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                            <div>
+                                <label class="block text-xs font-semibold text-slate-700 mb-1">Invoice / Bill No.</label>
+                                <input type="text" id="bill-invoice-no" readonly class="w-full px-3 py-2 bg-slate-100 border border-slate-200 rounded-xl text-sm font-bold text-royal-900 tabular-nums">
+                            </div>
+                            <div>
+                                <label class="block text-xs font-semibold text-slate-700 mb-1">Booking / Bill Date</label>
+                                <input type="date" id="bill-date" required oninput="updateLivePreview()" class="w-full px-3 py-2 border border-slate-300 rounded-xl text-sm focus:ring-2 focus:ring-gold-500 focus:border-gold-500 outline-none">
+                            </div>
+                            <div>
+                                <label class="block text-xs font-semibold text-slate-700 mb-1">Event Type *</label>
+                                <select id="bill-event-type" onchange="applyEventPreset(); updateLivePreview();" class="w-full px-3 py-2 border border-slate-300 rounded-xl text-sm focus:ring-2 focus:ring-gold-500 outline-none">
+                                    <option value="Marriage (Muhurtham)">Marriage (Muhurtham)</option>
+                                    <option value="Wedding Reception">Wedding Reception</option>
+                                    <option value="Engagement / Betrothal">Engagement / Betrothal</option>
+                                    <option value="Ear Piercing / Seemantham">Ear Piercing / Seemantham</option>
+                                    <option value="Birthday / Anniversary">Birthday / Anniversary</option>
+                                    <option value="Corporate / Conference">Corporate / Conference</option>
+                                </select>
+                            </div>
+                        </div>
+
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                            <div>
+                                <label class="block text-xs font-semibold text-slate-700 mb-1">Customer / Party Full Name *</label>
+                                <input type="text" id="bill-customer" placeholder="e.g., Thiru. K. Sundaramoorthy" required oninput="updateLivePreview()" class="w-full px-3 py-2 border border-slate-300 rounded-xl text-sm focus:ring-2 focus:ring-gold-500 outline-none">
+                            </div>
+                            <div>
+                                <label class="block text-xs font-semibold text-slate-700 mb-1">Mobile Number *</label>
+                                <input type="tel" id="bill-phone" placeholder="e.g., +91 98421 55410" required oninput="updateLivePreview()" class="w-full px-3 py-2 border border-slate-300 rounded-xl text-sm focus:ring-2 focus:ring-gold-500 outline-none">
+                            </div>
+                        </div>
+
+                        <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                            <div>
+                                <label class="block text-xs font-semibold text-slate-700 mb-1">Function Date *</label>
+                                <input type="date" id="bill-event-date" required onchange="checkDateConflict(); updateLivePreview();" class="w-full px-3 py-2 border border-slate-300 rounded-xl text-sm focus:ring-2 focus:ring-gold-500 outline-none">
+                            </div>
+                            <div>
+                                <label class="block text-xs font-semibold text-slate-700 mb-1">Time Slot *</label>
+                                <select id="bill-slot" onchange="checkDateConflict(); updateLivePreview();" class="w-full px-3 py-2 border border-slate-300 rounded-xl text-sm focus:ring-2 focus:ring-gold-500 outline-none">
+                                    <option value="Full Day (24 Hrs)">Full Day (24 Hrs)</option>
+                                    <option value="Morning (6 AM - 3 PM)">Morning (6 AM - 3 PM)</option>
+                                    <option value="Evening (4 PM - 11 PM)">Evening (4 PM - 11 PM)</option>
+                                </select>
+                            </div>
+                            <div>
+                                <label class="block text-xs font-semibold text-slate-700 mb-1">Expected Guests</label>
+                                <input type="number" id="bill-guests" value="500" min="20" step="10" oninput="updateLivePreview()" class="w-full px-3 py-2 border border-slate-300 rounded-xl text-sm tabular-nums focus:ring-2 focus:ring-gold-500 outline-none">
+                            </div>
+                        </div>
+
+                        <!-- Itemized Charges Section -->
+                        <div class="bg-slate-50 p-4 rounded-xl border border-slate-200/80 space-y-3">
+                            <div class="flex items-center justify-between">
+                                <h3 class="text-xs font-bold uppercase tracking-wider text-slate-700">Mandapam Rental & Facility Charges (INR ₹)</h3>
+                                <span class="text-[11px] text-slate-500">All amounts in ₹</span>
+                            </div>
+
+                            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                                <div>
+                                    <label class="block text-xs font-medium text-slate-600 mb-1">Main Marriage Hall Rent</label>
+                                    <input type="number" id="charge-hall" value="65000" min="0" step="500" oninput="updateLivePreview()" class="w-full px-3 py-2 bg-white border border-slate-300 rounded-xl text-sm font-semibold tabular-nums">
+                                </div>
+                                <div>
+                                    <label class="block text-xs font-medium text-slate-600 mb-1">Centralized A/C Charges</label>
+                                    <input type="number" id="charge-ac" value="18000" min="0" step="500" oninput="updateLivePreview()" class="w-full px-3 py-2 bg-white border border-slate-300 rounded-xl text-sm font-semibold tabular-nums">
+                                </div>
+                                <div>
+                                    <label class="block text-xs font-medium text-slate-600 mb-1">Dining Hall & Kitchen Utensils</label>
+                                    <input type="number" id="charge-dining" value="12000" min="0" step="500" oninput="updateLivePreview()" class="w-full px-3 py-2 bg-white border border-slate-300 rounded-xl text-sm font-semibold tabular-nums">
+                                </div>
+                                <div>
+                                    <label class="block text-xs font-medium text-slate-600 mb-1">Stage Decoration & Serial Lights</label>
+                                    <input type="number" id="charge-decor" value="15000" min="0" step="500" oninput="updateLivePreview()" class="w-full px-3 py-2 bg-white border border-slate-300 rounded-xl text-sm font-semibold tabular-nums">
+                                </div>
+                                <div>
+                                    <label class="block text-xs font-medium text-slate-600 mb-1">Generator / Power Backup</label>
+                                    <input type="number" id="charge-genset" value="4500" min="0" step="250" oninput="updateLivePreview()" class="w-full px-3 py-2 bg-white border border-slate-300 rounded-xl text-sm font-semibold tabular-nums">
+                                </div>
+                                <div>
+                                    <label class="block text-xs font-medium text-slate-600 mb-1">Housekeeping & Cleaning Fee</label>
+                                    <input type="number" id="charge-cleaning" value="3500" min="0" step="250" oninput="updateLivePreview()" class="w-full px-3 py-2 bg-white border border-slate-300 rounded-xl text-sm font-semibold tabular-nums">
+                                </div>
+                            </div>
+
+                            <!-- Discount, GST & Refundable Security Deposit -->
+                            <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 pt-2 border-t border-slate-200">
+                                <div>
+                                    <label class="block text-xs font-medium text-slate-600 mb-1">Discount (₹)</label>
+                                    <input type="number" id="charge-discount" value="0" min="0" step="500" oninput="updateLivePreview()" class="w-full px-3 py-2 bg-white border border-slate-300 rounded-xl text-sm tabular-nums text-emerald-700 font-medium">
+                                </div>
+                                <div>
+                                    <label class="block text-xs font-medium text-slate-600 mb-1">GST Tax Option</label>
+                                    <select id="charge-gst" onchange="updateLivePreview()" class="w-full px-3 py-2 bg-white border border-slate-300 rounded-xl text-sm">
+                                        <option value="0">0% (Exempt / Unregistered)</option>
+                                        <option value="18" selected>18% GST (9% CGST + 9% SGST)</option>
+                                    </select>
+                                </div>
+                                <div>
+                                    <label class="block text-xs font-medium text-slate-600 mb-1">Refundable Caution Deposit</label>
+                                    <input type="number" id="charge-deposit" value="10000" min="0" step="1000" oninput="updateLivePreview()" class="w-full px-3 py-2 bg-white border border-slate-300 rounded-xl text-sm tabular-nums text-indigo-700 font-semibold">
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Payment & Advance Settlement -->
+                        <div class="bg-amber-50/70 p-4 rounded-xl border border-gold-500/40 space-y-3">
+                            <h3 class="text-xs font-bold uppercase tracking-wider text-royal-900">Payment & Receipt Settlement</h3>
+                            <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                                <div>
+                                    <label class="block text-xs font-semibold text-slate-700 mb-1">Advance / Amount Paid (₹)</label>
+                                    <input type="number" id="bill-paid" value="50000" min="0" step="500" oninput="updateLivePreview()" class="w-full px-3 py-2 bg-white border border-gold-500/50 rounded-xl text-sm font-bold text-emerald-700 tabular-nums">
+                                </div>
+                                <div>
+                                    <label class="block text-xs font-semibold text-slate-700 mb-1">Payment Mode</label>
+                                    <select id="bill-payment-mode" onchange="updateLivePreview()" class="w-full px-3 py-2 bg-white border border-slate-300 rounded-xl text-sm">
+                                        <option value="UPI / GPay">UPI / GPay</option>
+                                        <option value="Cash">Cash</option>
+                                        <option value="NEFT / Bank Transfer">NEFT / Bank Transfer</option>
+                                        <option value="Cheque">Cheque</option>
+                                    </select>
+                                </div>
+                                <div>
+                                    <label class="block text-xs font-semibold text-slate-700 mb-1">Balance Due (Auto)</label>
+                                    <input type="text" id="bill-balance-display" readonly class="w-full px-3 py-2 bg-white border border-slate-200 rounded-xl text-sm font-extrabold text-rose-600 tabular-nums">
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="flex flex-wrap items-center justify-end gap-3 pt-2">
+                            <button type="button" onclick="window.print()" class="inline-flex items-center gap-2 px-4 py-2.5 bg-slate-800 hover:bg-slate-900 text-white text-sm font-medium rounded-xl transition">
+                                <i class="fa-solid fa-print"></i> Print / Save PDF
+                            </button>
+                            <button type="submit" class="inline-flex items-center gap-2 px-6 py-2.5 bg-royal-900 hover:bg-royal-800 text-gold-300 border border-gold-500/40 text-sm font-semibold rounded-xl shadow-md transition">
+                                <i class="fa-solid fa-check-circle text-gold-400"></i> Save Bill & Post to Ledger
+                            </button>
+                        </div>
+                    </form>
+                </div>
+
+                <!-- Right Column: Live Print-Ready Invoice Preview (5 cols) -->
+                <div class="lg:col-span-5 sticky top-24">
+                    <div class="flex items-center justify-between mb-2 no-print">
+                        <span class="text-xs font-bold uppercase tracking-wider text-slate-500 flex items-center gap-1.5">
+                            <i class="fa-solid fa-eye text-gold-600"></i> Live Customer Invoice Preview
+                        </span>
+                        <button onclick="window.print()" class="text-xs text-royal-900 hover:underline font-semibold">
+                            <i class="fa-solid fa-print mr-1 text-gold-600"></i> Print Preview
+                        </button>
+                    </div>
+
+                    <!-- Printable Invoice Sheet -->
+                    <div id="printable-invoice-area" class="bg-white p-6 rounded-2xl border border-slate-300 shadow-md text-slate-800 text-xs">
+                        <!-- Mahal Header with Custom Emblem Logo & Genguvarpatti Address -->
+                        <div class="border-b-2 border-royal-900 pb-4 flex justify-between items-start gap-2">
+                            <div>
+                                <!-- Custom SKM Mahal Emblem SVG on Invoice -->
+                                <svg class="h-11 w-auto mb-1.5" viewBox="0 0 360 112" fill="none" xmlns="http://www.w3.org/2000/svg">
+                                    <rect x="2" y="2" width="356" height="108" rx="22" fill="#0f172a" stroke="#d4af37" stroke-width="3"/>
+                                    <rect x="18" y="13" width="324" height="86" rx="16" stroke="#d4af37" stroke-width="2"/>
+                                    <path d="M36 93 Q180 88 324 93" stroke="#d4af37" stroke-width="1.5" stroke-linecap="round"/>
+                                    <!-- Palm Trees -->
+                                    <path d="M44 91 Q41 68 45 48" stroke="#d97706" stroke-width="3.5" stroke-linecap="round"/>
+                                    <path d="M45 48 C35 42, 27 46, 25 53 M45 48 C37 37, 29 37, 25 43 M45 48 C53 38, 61 39, 64 46 M45 48 C54 44, 61 48, 62 55" stroke="#10b981" stroke-width="2.6" stroke-linecap="round"/>
+                                    <path d="M77 91 Q80 63 76 41" stroke="#d97706" stroke-width="3.8" stroke-linecap="round"/>
+                                    <path d="M76 41 C65 34, 57 38, 54 46 M76 41 C67 29, 59 29, 55 36 M76 41 C85 30, 93 31, 97 38 M76 41 C86 36, 94 41, 95 48" stroke="#10b981" stroke-width="2.8" stroke-linecap="round"/>
+                                    <path d="M279 91 Q276 63 280 41" stroke="#d97706" stroke-width="3.8" stroke-linecap="round"/>
+                                    <path d="M280 41 C269 34, 261 38, 258 46 M280 41 C271 29, 263 29, 259 36 M280 41 C289 30, 297 31, 301 38 M280 41 C290 36, 298 41, 299 48" stroke="#10b981" stroke-width="2.8" stroke-linecap="round"/>
+                                    <path d="M314 91 Q317 68 313 48" stroke="#d97706" stroke-width="3.5" stroke-linecap="round"/>
+                                    <path d="M313 48 C303 42, 295 46, 293 53 M313 48 C305 37, 297 37, 293 43 M313 48 C321 38, 329 39, 332 46 M313 48 C322 44, 329 48, 330 55" stroke="#10b981" stroke-width="2.6" stroke-linecap="round"/>
+                                    <!-- Center SKM Mahal Badge -->
+                                    <rect x="108" y="21" width="144" height="68" rx="14" fill="#0f172a" stroke="#d4af37" stroke-width="2.5"/>
+                                    <text x="180" y="61" text-anchor="middle" fill="#facc15" font-family="'Playfair Display', Georgia, serif" font-weight="800" font-size="38" letter-spacing="2">SKM</text>
+                                    <rect x="131" y="67" width="98" height="17" rx="8.5" fill="#854d0e"/>
+                                    <text x="180" y="79.5" text-anchor="middle" fill="#ffffff" font-family="'Inter', sans-serif" font-weight="800" font-size="11.5" letter-spacing="3.2">MAHAL</text>
+                                </svg>
+                                <h2 class="font-serif text-base font-bold text-royal-900 tracking-wide">SKM MAHAL (A/C Banquet & Marriage Hall)</h2>
+                                <p class="text-[11px] text-slate-700 font-medium">SH 156, Genguvarpatti, Theni - 625203, Tamil Nadu</p>
+                                <p class="text-[10px] text-slate-500">Kodaikanal Main Road • Adjacent to SKM Residency A/C Rooms</p>
+                                <p class="text-[10px] text-slate-500">Ph: +91 94431 56203 • GSTIN: 33AABCS8492M1Z4</p>
+                            </div>
+                            <div class="text-right shrink-0">
+                                <span class="inline-block px-2.5 py-1 bg-royal-900 text-gold-300 font-bold uppercase tracking-wider rounded border border-gold-500/40 text-[10px]">
+                                    Tax Invoice / Receipt
+                                </span>
+                                <p class="font-bold text-slate-900 mt-2 text-sm tabular-nums" id="prev-inv-no">SKM-2026-101</p>
+                                <p class="text-slate-500 text-[11px]" id="prev-bill-date">Date: 09 Dec 2026</p>
+                            </div>
+                        </div>
+
+                        <!-- Customer & Event Details -->
+                        <div class="grid grid-cols-2 gap-4 py-3 border-b border-slate-200 bg-slate-50/70 px-3 my-3 rounded-lg">
+                            <div>
+                                <p class="text-[10px] uppercase tracking-wider text-slate-400 font-bold">Billed To</p>
+                                <p class="font-bold text-slate-900 text-sm mt-0.5" id="prev-customer">Customer Name</p>
+                                <p class="text-slate-600" id="prev-phone">+91 00000 00000</p>
+                            </div>
+                            <div class="text-right">
+                                <p class="text-[10px] uppercase tracking-wider text-slate-400 font-bold">Event Reservation</p>
+                                <p class="font-bold text-royal-900 mt-0.5" id="prev-event-type">Marriage (Muhurtham)</p>
+                                <p class="text-slate-700 font-medium" id="prev-event-date">Date: --</p>
+                                <p class="text-slate-500 text-[11px]" id="prev-slot">Full Day (24 Hrs)</p>
+                            </div>
+                        </div>
+
+                        <!-- Line Items Table -->
+                        <table class="w-full text-left border-collapse my-2">
+                            <thead>
+                                <tr class="border-b border-slate-300 text-[11px] text-slate-500 uppercase">
+                                    <th class="py-1.5">Description of Facility / Service</th>
+                                    <th class="py-1.5 text-right">Amount (₹)</th>
+                                </tr>
+                            </thead>
+                            <tbody id="prev-items-body" class="divide-y divide-slate-100 text-slate-700">
+                                <!-- Populated via JS -->
+                            </tbody>
+                        </table>
+
+                        <!-- Totals Breakdown -->
+                        <div class="border-t border-slate-300 pt-2.5 mt-2 space-y-1 text-right">
+                            <div class="flex justify-between text-slate-600">
+                                <span>Sub-Total (Rental & Add-ons):</span>
+                                <span class="font-semibold tabular-nums" id="prev-subtotal">₹0</span>
+                            </div>
+                            <div class="flex justify-between text-emerald-700" id="prev-discount-row">
+                                <span>Less: Special Discount:</span>
+                                <span class="font-semibold tabular-nums" id="prev-discount">-₹0</span>
+                            </div>
+                            <div class="flex justify-between text-slate-600" id="prev-gst-row">
+                                <span id="prev-gst-label">GST (18%):</span>
+                                <span class="font-semibold tabular-nums" id="prev-gst">₹0</span>
+                            </div>
+                            <div class="flex justify-between text-indigo-700" id="prev-deposit-row">
+                                <span>Caution Security Deposit (Refundable):</span>
+                                <span class="font-semibold tabular-nums" id="prev-deposit">₹0</span>
+                            </div>
+                            <div class="flex justify-between text-sm font-extrabold text-slate-900 border-t border-slate-300 pt-2 mt-1">
+                                <span>Grand Total Payable:</span>
+                                <span class="tabular-nums text-royal-900" id="prev-grand-total">₹0</span>
+                            </div>
+                            <div class="flex justify-between text-emerald-700 font-bold pt-1">
+                                <span id="prev-paid-label">Advance Paid (UPI):</span>
+                                <span class="tabular-nums" id="prev-paid">₹0</span>
+                            </div>
+                            <div class="flex justify-between text-sm font-extrabold text-rose-600 bg-rose-50 px-2.5 py-1.5 rounded-lg mt-1">
+                                <span>Balance Due Before Event:</span>
+                                <span class="tabular-nums" id="prev-balance">₹0</span>
+                            </div>
+                        </div>
+
+                        <!-- Terms & Signature -->
+                        <div class="mt-5 pt-3 border-t border-dashed border-slate-300 flex justify-between items-end text-[10px] text-slate-500">
+                            <div class="max-w-[65%]">
+                                <p class="font-bold text-slate-700">Terms & Conditions:</p>
+                                <p>1. Full balance must be settled 3 days prior to the Muhurtham/Event date.</p>
+                                <p>2. Security deposit is refunded within 24 hrs post-event subject to EB/property check.</p>
+                            </div>
+                            <div class="text-center">
+                                <div class="h-8"></div>
+                                <p class="font-bold text-slate-800 border-t border-slate-400 pt-1 px-2">For SKM MAHAL</p>
+                                <p>Authorized Signatory</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Recent Invoices History Table -->
+            <div class="bg-white p-6 rounded-2xl border border-slate-200/80 shadow-sm no-print">
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-4">
+                    <div>
+                        <h3 class="font-bold text-slate-900">Generated Customer Bills & Invoices</h3>
+                        <p class="text-xs text-slate-500">Click any bill to load into the invoice preview or record balance settlement</p>
+                    </div>
+                    <button onclick="exportBillsCSV()" class="inline-flex items-center gap-2 px-3.5 py-2 bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold rounded-xl transition">
+                        <i class="fa-solid fa-file-csv text-emerald-600 text-sm"></i> Export Bills CSV
+                    </button>
+                </div>
+                <div class="overflow-x-auto">
+                    <table class="w-full text-left border-collapse text-sm">
+                        <thead>
+                            <tr class="bg-slate-50 border-y border-slate-200 text-xs uppercase text-slate-500">
+                                <th class="py-3 px-3">Invoice #</th>
+                                <th class="py-3 px-3">Customer / Party</th>
+                                <th class="py-3 px-3">Event & Date</th>
+                                <th class="py-3 px-3 text-right">Grand Total</th>
+                                <th class="py-3 px-3 text-right">Paid</th>
+                                <th class="py-3 px-3 text-right">Balance Due</th>
+                                <th class="py-3 px-3 text-center">Status</th>
+                                <th class="py-3 px-3 text-right">Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody id="bills-table-body" class="divide-y divide-slate-100">
+                            <!-- Populated dynamically -->
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </section>
+
+        <!-- ===================================================================== -->
+        <!-- TAB 3: ACCOUNTING LEDGER (CASHBOOK / INCOME & EXPENSE BOOK)           -->
+        <!-- ===================================================================== -->
+        <section id="tab-ledger" class="tab-content hidden space-y-6">
+            <!-- Ledger Header & Quick Actions -->
+            <div class="bg-white p-5 rounded-2xl border border-slate-200/80 shadow-sm flex flex-col md:flex-row md:items-center justify-between gap-4">
+                <div>
+                    <h2 class="text-lg font-bold text-slate-900">SKM Mahal General Accounting Ledger (Cash & Bank Book)</h2>
+                    <p class="text-xs text-slate-500">Chronological double-entry style register with running cash/bank balance in INR (₹)</p>
+                </div>
+                <div class="flex flex-wrap items-center gap-2">
+                    <button onclick="openExpenseModal('Income')" class="inline-flex items-center gap-2 px-4 py-2 bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold rounded-xl shadow-sm transition">
+                        <i class="fa-solid fa-plus-circle"></i> Record Income / Receipt
+                    </button>
+                    <button onclick="openExpenseModal('Expense')" class="inline-flex items-center gap-2 px-4 py-2 bg-rose-600 hover:bg-rose-700 text-white text-xs font-semibold rounded-xl shadow-sm transition">
+                        <i class="fa-solid fa-minus-circle"></i> Record Expense / Voucher
+                    </button>
+                    <button onclick="exportLedgerCSV()" class="inline-flex items-center gap-2 px-3.5 py-2 bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold rounded-xl transition">
+                        <i class="fa-solid fa-download text-slate-600"></i> Export CSV (Tally/Excel)
+                    </button>
+                </div>
+            </div>
+
+            <!-- Ledger Summary Strip -->
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                <div class="bg-emerald-50/80 border border-emerald-200 p-4 rounded-2xl flex items-center justify-between">
+                    <div>
+                        <p class="text-xs font-semibold text-emerald-800 uppercase">Total Credits (Receipts)</p>
+                        <p id="ledger-total-credit" class="text-xl font-extrabold text-emerald-900 tabular-nums mt-0.5">₹0</p>
+                    </div>
+                    <div class="w-10 h-10 rounded-xl bg-emerald-600 text-white flex items-center justify-center">
+                        <i class="fa-solid fa-arrow-down-left"></i>
+                    </div>
+                </div>
+                <div class="bg-rose-50/80 border border-rose-200 p-4 rounded-2xl flex items-center justify-between">
+                    <div>
+                        <p class="text-xs font-semibold text-rose-800 uppercase">Total Debits (Expenses)</p>
+                        <p id="ledger-total-debit" class="text-xl font-extrabold text-rose-900 tabular-nums mt-0.5">₹0</p>
+                    </div>
+                    <div class="w-10 h-10 rounded-xl bg-rose-600 text-white flex items-center justify-center">
+                        <i class="fa-solid fa-arrow-up-right"></i>
+                    </div>
+                </div>
+                <div class="bg-slate-900 text-white p-4 rounded-2xl flex items-center justify-between">
+                    <div>
+                        <p class="text-xs font-semibold text-slate-300 uppercase">Closing Cash / Bank Balance</p>
+                        <p id="ledger-closing-balance" class="text-xl font-extrabold text-gold-400 tabular-nums mt-0.5">₹0</p>
+                    </div>
+                    <div class="w-10 h-10 rounded-xl bg-white/10 text-gold-400 flex items-center justify-center">
+                        <i class="fa-solid fa-vault"></i>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Filter Bar -->
+            <div class="bg-white p-4 rounded-2xl border border-slate-200/80 shadow-sm grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3">
+                <div class="lg:col-span-2 relative">
+                    <i class="fa-solid fa-magnifying-glass absolute left-3.5 top-3 text-slate-400 text-xs"></i>
+                    <input type="text" id="ledger-search" placeholder="Search party name, voucher #, or description..." oninput="renderLedger()" class="w-full pl-9 pr-3 py-2 border border-slate-300 rounded-xl text-xs focus:ring-2 focus:ring-maroon-600 outline-none">
+                </div>
+                <div>
+                    <select id="ledger-filter-type" onchange="renderLedger()" class="w-full px-3 py-2 border border-slate-300 rounded-xl text-xs">
+                        <option value="ALL">All Entries (Credit & Debit)</option>
+                        <option value="Income">Credit / Income Only (+)</option>
+                        <option value="Expense">Debit / Expense Only (-)</option>
+                    </select>
+                </div>
+                <div>
+                    <select id="ledger-filter-category" onchange="renderLedger()" class="w-full px-3 py-2 border border-slate-300 rounded-xl text-xs">
+                        <option value="ALL">All Account Heads / Categories</option>
+                        <option value="Hall Rent & Booking">Hall Rent & Booking</option>
+                        <option value="Balance Settlement">Balance Settlement</option>
+                        <option value="Add-on Services">Add-on Services (A/C, Decor)</option>
+                        <option value="Electricity / TANGEDCO EB">Electricity / TANGEDCO EB</option>
+                        <option value="Generator Diesel">Generator Diesel</option>
+                        <option value="Housekeeping & Staff Wages">Housekeeping & Staff Wages</option>
+                        <option value="Building & A/C Maintenance">Building & A/C Maintenance</option>
+                        <option value="Security Deposit Refund">Security Deposit Refund</option>
+                        <option value="Misc / Puja & Office">Misc / Puja & Office</option>
+                    </select>
+                </div>
+                <div>
+                    <select id="ledger-filter-mode" onchange="renderLedger()" class="w-full px-3 py-2 border border-slate-300 rounded-xl text-xs">
+                        <option value="ALL">All Payment Modes</option>
+                        <option value="UPI / GPay">UPI / GPay</option>
+                        <option value="Cash">Cash</option>
+                        <option value="NEFT / Bank Transfer">NEFT / Bank Transfer</option>
+                        <option value="Cheque">Cheque</option>
+                    </select>
+                </div>
+            </div>
+
+            <!-- Ledger Table -->
+            <div class="bg-white rounded-2xl border border-slate-200/80 shadow-sm overflow-hidden">
+                <div class="overflow-x-auto">
+                    <table class="w-full text-left border-collapse text-sm">
+                        <thead>
+                            <tr class="bg-slate-100 border-b border-slate-200 text-xs uppercase text-slate-600">
+                                <th class="py-3 px-4">Date</th>
+                                <th class="py-3 px-4">Voucher / Ref</th>
+                                <th class="py-3 px-4">Particulars / Party Description</th>
+                                <th class="py-3 px-4">Account Head</th>
+                                <th class="py-3 px-4">Mode</th>
+                                <th class="py-3 px-4 text-right text-emerald-700">Credit / In (₹)</th>
+                                <th class="py-3 px-4 text-right text-rose-700">Debit / Out (₹)</th>
+                                <th class="py-3 px-4 text-right">Running Bal (₹)</th>
+                                <th class="py-3 px-4 text-center">Del</th>
+                            </tr>
+                        </thead>
+                        <tbody id="ledger-table-body" class="divide-y divide-slate-100 text-xs sm:text-sm">
+                            <!-- Populated dynamically -->
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </section>
+
+        <!-- ===================================================================== -->
+        <!-- TAB 4: BOOKING SCHEDULE, BALANCE COLLECTION & DEPOSIT TRACKER         -->
+        <!-- ===================================================================== -->
+        <section id="tab-schedule" class="tab-content hidden space-y-6">
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+                <!-- Pending Balance Collection Tracker -->
+                <div class="bg-white p-6 rounded-2xl border border-slate-200/80 shadow-sm">
+                    <div class="flex items-center justify-between mb-4">
+                        <div>
+                            <h3 class="font-bold text-slate-900 flex items-center gap-2">
+                                <i class="fa-solid fa-hand-holding-dollar text-amber-600"></i> Pending Balance Dues
+                            </h3>
+                            <p class="text-xs text-slate-500">Collect remaining rent before function date & auto-update ledger</p>
+                        </div>
+                        <span id="schedule-pending-total" class="px-3 py-1 bg-amber-100 text-amber-900 font-bold text-xs rounded-full tabular-nums">₹0</span>
+                    </div>
+                    <div id="pending-dues-list" class="space-y-3">
+                        <!-- Populated dynamically -->
+                    </div>
+                </div>
+
+                <!-- Refundable Caution Security Deposit Tracker -->
+                <div class="bg-white p-6 rounded-2xl border border-slate-200/80 shadow-sm">
+                    <div class="flex items-center justify-between mb-4">
+                        <div>
+                            <h3 class="font-bold text-slate-900 flex items-center gap-2">
+                                <i class="fa-solid fa-shield-halved text-indigo-600"></i> Caution Security Deposits
+                            </h3>
+                            <p class="text-xs text-slate-500">Track refundable customer deposits & post refunds to cashbook</p>
+                        </div>
+                        <span id="schedule-deposit-total" class="px-3 py-1 bg-indigo-100 text-indigo-900 font-bold text-xs rounded-full tabular-nums">₹0</span>
+                    </div>
+                    <div id="deposits-tracker-list" class="space-y-3">
+                        <!-- Populated dynamically -->
+                    </div>
+                </div>
+            </div>
+
+            <!-- Upcoming & Confirmed Event Calendar List -->
+            <div class="bg-white p-6 rounded-2xl border border-slate-200/80 shadow-sm">
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-4">
+                    <div>
+                        <h3 class="font-bold text-slate-900">SKM Mahal Master Event Schedule</h3>
+                        <p class="text-xs text-slate-500">Chronological hall reservations across Full Day, Morning & Evening slots</p>
+                    </div>
+                    <button onclick="resetAllSampleData()" class="text-xs text-rose-600 hover:bg-rose-50 px-3 py-1.5 rounded-lg border border-rose-200 font-medium transition">
+                        <i class="fa-solid fa-database mr-1"></i> Reset Demo Data
+                    </button>
+                </div>
+                <div id="master-schedule-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+                    <!-- Populated dynamically -->
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- ===================================================================== -->
+    <!-- MODAL: ADD LEDGER TRANSACTION (EXPENSE OR MISCELLANEOUS INCOME)       -->
+    <!-- ===================================================================== -->
+    <div id="expense-modal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-xs z-50 hidden flex items-center justify-center p-4 no-print">
+        <div class="bg-white rounded-2xl max-w-md w-full p-6 shadow-2xl border border-slate-200 animate-fade-in">
+            <div class="flex items-center justify-between border-b border-slate-100 pb-3 mb-4">
+                <h3 id="modal-tx-title" class="font-bold text-slate-900 text-base">Record Ledger Voucher</h3>
+                <button onclick="closeExpenseModal()" class="text-slate-400 hover:text-slate-700 p-1">
+                    <i class="fa-solid fa-xmark text-lg"></i>
+                </button>
+            </div>
+            <form onsubmit="saveManualLedgerEntry(event)" class="space-y-4">
+                <div class="grid grid-cols-2 gap-3">
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-700 mb-1">Entry Type</label>
+                        <select id="tx-type" onchange="updateModalCategories()" class="w-full px-3 py-2 border border-slate-300 rounded-xl text-sm font-medium">
+                            <option value="Expense">Debit / Expense (-)</option>
+                            <option value="Income">Credit / Income (+)</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-700 mb-1">Date</label>
+                        <input type="date" id="tx-date" required class="w-full px-3 py-2 border border-slate-300 rounded-xl text-sm">
+                    </div>
+                </div>
+
+                <div>
+                    <label class="block text-xs font-semibold text-slate-700 mb-1">Account Category</label>
+                    <select id="tx-category" class="w-full px-3 py-2 border border-slate-300 rounded-xl text-sm">
+                        <!-- Populated via JS -->
+                    </select>
+                </div>
+
+                <div>
+                    <label class="block text-xs font-semibold text-slate-700 mb-1">Particulars / Vendor / Party Description *</label>
+                    <input type="text" id="tx-desc" placeholder="e.g., TANGEDCO Commercial EB Bill - Nov Cycle" required class="w-full px-3 py-2 border border-slate-300 rounded-xl text-sm">
+                </div>
+
+                <div class="grid grid-cols-2 gap-3">
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-700 mb-1">Amount (INR ₹) *</label>
+                        <input type="number" id="tx-amount" min="1" step="1" placeholder="5000" required class="w-full px-3 py-2 border border-slate-300 rounded-xl text-sm font-bold tabular-nums">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-700 mb-1">Payment Mode</label>
+                        <select id="tx-mode" class="w-full px-3 py-2 border border-slate-300 rounded-xl text-sm">
+                            <option value="Cash">Cash</option>
+                            <option value="UPI / GPay">UPI / GPay</option>
+                            <option value="NEFT / Bank Transfer">NEFT / Bank Transfer</option>
+                            <option value="Cheque">Cheque</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="flex justify-end gap-2 pt-3 border-t border-slate-100">
+                    <button type="button" onclick="closeExpenseModal()" class="px-4 py-2 text-xs font-semibold text-slate-600 bg-slate-100 hover:bg-slate-200 rounded-xl">Cancel</button>
+                    <button type="submit" class="px-5 py-2 text-xs font-semibold text-gold-300 bg-royal-900 hover:bg-royal-800 rounded-xl shadow-sm">Save Voucher</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- ===================================================================== -->
+    <!-- MODAL: COLLECT PENDING BALANCE ON AN EXISTING INVOICE                 -->
+    <!-- ===================================================================== -->
+    <div id="settle-modal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-xs z-50 hidden flex items-center justify-center p-4 no-print">
+        <div class="bg-white rounded-2xl max-w-md w-full p-6 shadow-2xl border border-slate-200">
+            <div class="flex items-center justify-between border-b border-slate-100 pb-3 mb-4">
+                <h3 class="font-bold text-slate-900 text-base">Collect Balance Payment</h3>
+                <button onclick="closeSettleModal()" class="text-slate-400 hover:text-slate-700 p-1"><i class="fa-solid fa-xmark"></i></button>
+            </div>
+            <form onsubmit="submitBalanceSettlement(event)" class="space-y-4">
+                <input type="hidden" id="settle-bill-id">
+                <div class="p-3 bg-slate-50 rounded-xl border border-slate-200 text-xs space-y-1">
+                    <p class="font-bold text-slate-900" id="settle-party-name">Customer</p>
+                    <p class="text-slate-600" id="settle-inv-info">Invoice #</p>
+                    <p class="text-rose-600 font-bold" id="settle-due-info">Pending Due: ₹0</p>
+                </div>
+                <div class="grid grid-cols-2 gap-3">
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-700 mb-1">Amount Received (₹) *</label>
+                        <input type="number" id="settle-amount" min="1" required class="w-full px-3 py-2 border border-slate-300 rounded-xl text-sm font-bold text-emerald-700 tabular-nums">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-700 mb-1">Payment Mode</label>
+                        <select id="settle-mode" class="w-full px-3 py-2 border border-slate-300 rounded-xl text-sm">
+                            <option value="UPI / GPay">UPI / GPay</option>
+                            <option value="Cash">Cash</option>
+                            <option value="NEFT / Bank Transfer">NEFT / Bank Transfer</option>
+                            <option value="Cheque">Cheque</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="flex justify-end gap-2 pt-2">
+                    <button type="button" onclick="closeSettleModal()" class="px-4 py-2 text-xs font-semibold text-slate-600 bg-slate-100 rounded-xl">Cancel</button>
+                    <button type="submit" class="px-5 py-2 text-xs font-semibold text-white bg-emerald-600 hover:bg-emerald-700 rounded-xl">Record Receipt</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- ===================================================================== -->
+    <!-- JAVASCRIPT APPLICATION LOGIC                                          -->
+    <!-- ===================================================================== -->
+    <script>
+        // Storage Keys
+        const STORAGE_BILLS_KEY = 'skm_mahal_bills_v1';
+        const STORAGE_LEDGER_KEY = 'skm_mahal_ledger_v1';
+
+        // Application State
+        let bills = [];
+        let ledger = [];
+        let charts = {};
+
+        // Format Currency in Indian Rupees (INR)
+        function formatINR(amount) {
+            const num = Number(amount) || 0;
+            return '₹' + num.toLocaleString('en-IN', { maximumFractionDigits: 0 });
+        }
+
+        // Format Date nicely
+        function formatDateDisplay(isoDate) {
+            if (!isoDate) return '--';
+            const d = new Date(isoDate + 'T00:00:00');
+            return d.toLocaleDateString('en-IN', { day: '2-digit', month: 'short', year: 'numeric' });
+        }
+
+        // Toast Notification Helper
+        function showToast(message, type = 'success') {
+            const container = document.getElementById('toast-container');
+            const toast = document.createElement('div');
+            const colors = type === 'success'
+                ? 'bg-slate-900 text-white border-emerald-500'
+                : type === 'warning'
+                ? 'bg-amber-900 text-white border-amber-400'
+                : 'bg-rose-900 text-white border-rose-400';
+            toast.className = `px-4 py-3 rounded-xl shadow-xl border-l-4 text-xs font-medium flex items-center gap-2.5 transition-all ${colors}`;
+            toast.innerHTML = `<i class="fa-solid ${type === 'success' ? 'fa-circle-check text-emerald-400' : 'fa-circle-info text-amber-300'}"></i><span>${message}</span>`;
+            container.appendChild(toast);
+            setTimeout(() => {
+                toast.style.opacity = '0';
+                setTimeout(() => toast.remove(), 300);
+            }, 3400);
+        }
+
+        // Seed Realistic Sample Data for SKM Mahal (SH 156, Genguvarpatti, Theni - 625203)
+        function getDefaultSeedData() {
+            const seedBills = [
+                {
+                    id: 'BILL-101',
+                    invoiceNo: 'SKM-2026-101',
+                    billDate: '2026-08-12',
+                    customer: 'Thiru. R. Periyasamy (Batlagundu)',
+                    phone: '+91 98421 44120',
+                    eventType: 'Marriage (Muhurtham)',
+                    eventDate: '2026-09-14',
+                    slot: 'Full Day (24 Hrs)',
+                    guests: 850,
+                    charges: { hall: 75000, ac: 22000, dining: 15000, decor: 20000, genset: 5000, cleaning: 4000 },
+                    discount: 5000,
+                    gstRate: 18,
+                    deposit: 15000,
+                    depositStatus: 'Refunded',
+                    paid: 175480,
+                    paymentMode: 'NEFT / Bank Transfer'
+                },
+                {
+                    id: 'BILL-102',
+                    invoiceNo: 'SKM-2026-102',
+                    billDate: '2026-09-20',
+                    customer: 'Dr. S. Karthikeyan (Theni)',
+                    phone: '+91 94431 78219',
+                    eventType: 'Wedding Reception',
+                    eventDate: '2026-10-18',
+                    slot: 'Evening (4 PM - 11 PM)',
+                    guests: 600,
+                    charges: { hall: 50000, ac: 15000, dining: 10000, decor: 18000, genset: 3500, cleaning: 3500 },
+                    discount: 0,
+                    gstRate: 18,
+                    deposit: 10000,
+                    depositStatus: 'Refunded',
+                    paid: 128000,
+                    paymentMode: 'UPI / GPay'
+                },
+                {
+                    id: 'BILL-103',
+                    invoiceNo: 'SKM-2026-103',
+                    billDate: '2026-10-25',
+                    customer: 'Smt. V. Padmavathi (Periyakulam)',
+                    phone: '+91 97894 22105',
+                    eventType: 'Engagement / Betrothal',
+                    eventDate: '2026-11-22',
+                    slot: 'Morning (6 AM - 3 PM)',
+                    guests: 350,
+                    charges: { hall: 35000, ac: 10000, dining: 7500, decor: 8000, genset: 2500, cleaning: 2500 },
+                    discount: 2500,
+                    gstRate: 0,
+                    deposit: 5000,
+                    depositStatus: 'Held',
+                    paid: 68000,
+                    paymentMode: 'Cash'
+                },
+                {
+                    id: 'BILL-104',
+                    invoiceNo: 'SKM-2026-104',
+                    billDate: '2026-11-15',
+                    customer: 'Thiru. M. Senthilnathan (Genguvarpatti)',
+                    phone: '+91 98409 61300',
+                    eventType: 'Marriage (Muhurtham)',
+                    eventDate: '2026-12-14',
+                    slot: 'Full Day (24 Hrs)',
+                    guests: 900,
+                    charges: { hall: 75000, ac: 22000, dining: 15000, decor: 25000, genset: 6000, cleaning: 4000 },
+                    discount: 2000,
+                    gstRate: 18,
+                    deposit: 15000,
+                    depositStatus: 'Held',
+                    paid: 100000,
+                    paymentMode: 'NEFT / Bank Transfer'
+                },
+                {
+                    id: 'BILL-105',
+                    invoiceNo: 'SKM-2026-105',
+                    billDate: '2026-12-01',
+                    customer: 'Theni District Planters Association',
+                    phone: '+91 98422 90901',
+                    eventType: 'Corporate / Conference',
+                    eventDate: '2026-12-20',
+                    slot: 'Morning (6 AM - 3 PM)',
+                    guests: 300,
+                    charges: { hall: 30000, ac: 12000, dining: 5000, decor: 4000, genset: 2000, cleaning: 2000 },
+                    discount: 0,
+                    gstRate: 18,
+                    deposit: 5000,
+                    depositStatus: 'Held',
+                    paid: 40000,
+                    paymentMode: 'Cheque'
+                },
+                {
+                    id: 'BILL-106',
+                    invoiceNo: 'SKM-2026-106',
+                    billDate: '2026-12-06',
+                    customer: 'Thiru. P. Alagarsamy (Kodaikanal)',
+                    phone: '+91 99445 31288',
+                    eventType: 'Marriage (Muhurtham)',
+                    eventDate: '2027-01-24',
+                    slot: 'Full Day (24 Hrs)',
+                    guests: 1000,
+                    charges: { hall: 80000, ac: 24000, dining: 16000, decor: 22000, genset: 6000, cleaning: 4000 },
+                    discount: 2000,
+                    gstRate: 18,
+                    deposit: 15000,
+                    depositStatus: 'Held',
+                    paid: 75000,
+                    paymentMode: 'UPI / GPay'
+                }
+            ];
+
+            const seedLedger = [
+                { id: 'TX-01', date: '2026-08-12', ref: 'SKM-2026-101', desc: 'Advance & Full Settlement - R. Periyasamy (Marriage)', category: 'Hall Rent & Booking', type: 'Income', mode: 'NEFT / Bank Transfer', amount: 175480 },
+                { id: 'TX-02', date: '2026-09-16', ref: 'VCH-041', desc: 'TANGEDCO Commercial EB Bill - Sept Muhurtham Cycle (Genguvarpatti)', category: 'Electricity / TANGEDCO EB', type: 'Expense', mode: 'NEFT / Bank Transfer', amount: 28400 },
+                { id: 'TX-03', date: '2026-09-16', ref: 'VCH-042', desc: 'Caution Deposit Refunded - R. Periyasamy', category: 'Security Deposit Refund', type: 'Expense', mode: 'Cash', amount: 15000 },
+                { id: 'TX-04', date: '2026-09-20', ref: 'SKM-2026-102', desc: 'Reception Booking Receipt - Dr. S. Karthikeyan', category: 'Hall Rent & Booking', type: 'Income', mode: 'UPI / GPay', amount: 128000 },
+                { id: 'TX-05', date: '2026-10-19', ref: 'VCH-043', desc: '125kVA Kirloskar Generator Diesel (140 Litres)', category: 'Generator Diesel', type: 'Expense', mode: 'Cash', amount: 13200 },
+                { id: 'TX-06', date: '2026-10-20', ref: 'VCH-044', desc: 'Caution Deposit Refunded - Dr. S. Karthikeyan', category: 'Security Deposit Refund', type: 'Expense', mode: 'UPI / GPay', amount: 10000 },
+                { id: 'TX-07', date: '2026-10-25', ref: 'SKM-2026-103', desc: 'Engagement Full Payment - Smt. V. Padmavathi', category: 'Hall Rent & Booking', type: 'Income', mode: 'Cash', amount: 68000 },
+                { id: 'TX-08', date: '2026-11-05', ref: 'VCH-045', desc: 'Monthly Housekeeping & Security Staff Wages (6 Staff)', category: 'Housekeeping & Staff Wages', type: 'Expense', mode: 'NEFT / Bank Transfer', amount: 42000 },
+                { id: 'TX-09', date: '2026-11-15', ref: 'SKM-2026-104', desc: 'Muhurtham Advance Receipt - Thiru. M. Senthilnathan', category: 'Hall Rent & Booking', type: 'Income', mode: 'NEFT / Bank Transfer', amount: 100000 },
+                { id: 'TX-10', date: '2026-11-28', ref: 'VCH-046', desc: 'Central A/C Chiller Servicing & Gas Top-up', category: 'Building & A/C Maintenance', type: 'Expense', mode: 'UPI / GPay', amount: 16500 },
+                { id: 'TX-11', date: '2026-12-01', ref: 'SKM-2026-105', desc: 'Conference Advance - Theni District Planters Association', category: 'Hall Rent & Booking', type: 'Income', mode: 'Cheque', amount: 40000 },
+                { id: 'TX-12', date: '2026-12-06', ref: 'SKM-2026-106', desc: 'Thai Muhurtham Advance - Thiru. P. Alagarsamy', category: 'Hall Rent & Booking', type: 'Income', mode: 'UPI / GPay', amount: 75000 }
+            ];
+
+            return { seedBills, seedLedger };
+        }
+
+        // Calculate Totals for a Bill Object
+        function computeBillTotals(bill) {
+            const c = bill.charges;
+            const subTotal = Number(c.hall) + Number(c.ac) + Number(c.dining) + Number(c.decor) + Number(c.genset) + Number(c.cleaning);
+            const discount = Number(bill.discount) || 0;
+            const taxable = Math.max(0, subTotal - discount);
+            const gstAmount = Math.round(taxable * (Number(bill.gstRate) / 100));
+            const deposit = Number(bill.deposit) || 0;
+            const rentalTotalWithTax = taxable + gstAmount;
+            const grandTotal = rentalTotalWithTax + deposit;
+            const paid = Number(bill.paid) || 0;
+            const balanceDue = Math.max(0, grandTotal - paid);
+            return { subTotal, discount, taxable, gstAmount, deposit, rentalTotalWithTax, grandTotal, paid, balanceDue };
+        }
+
+        // Load & Persist Data
+        function loadAppData() {
+            const savedBills = localStorage.getItem(STORAGE_BILLS_KEY);
+            const savedLedger = localStorage.getItem(STORAGE_LEDGER_KEY);
+
+            if (savedBills && savedLedger) {
+                bills = JSON.parse(savedBills);
+                ledger = JSON.parse(savedLedger);
+            } else {
+                const { seedBills, seedLedger } = getDefaultSeedData();
+                bills = seedBills;
+                ledger = seedLedger;
+                saveAppData();
+            }
+        }
+
+        function saveAppData() {
+            localStorage.setItem(STORAGE_BILLS_KEY, JSON.stringify(bills));
+            localStorage.setItem(STORAGE_LEDGER_KEY, JSON.stringify(ledger));
+        }
+
+        function resetAllSampleData() {
+            const { seedBills, seedLedger } = getDefaultSeedData();
+            bills = seedBills;
+            ledger = seedLedger;
+            saveAppData();
+            refreshAllViews();
+            showToast('SKM Mahal demo data restored successfully.');
+        }
+
+        // Tab Switching Logic
+        function switchTab(tabName) {
+            document.querySelectorAll('.tab-content').forEach(el => el.classList.add('hidden'));
+            document.getElementById(`tab-${tabName}`).classList.remove('hidden');
+
+            document.querySelectorAll('.nav-btn').forEach(btn => {
+                if (btn.dataset.tab === tabName) {
+                    btn.className = 'nav-btn active flex items-center gap-2 px-3.5 py-2 rounded-xl text-sm font-semibold transition-all whitespace-nowrap bg-gradient-to-r from-gold-400 to-gold-500 text-royal-950 shadow-sm';
+                } else {
+                    btn.className = 'nav-btn flex items-center gap-2 px-3.5 py-2 rounded-xl text-sm font-medium transition-all whitespace-nowrap text-slate-200 hover:bg-white/10';
+                }
+            });
+
+            if (tabName === 'dashboard') {
+                renderDashboardAndCharts();
+            }
+        }
+
+        // =====================================================================
+        // DASHBOARD & ANALYTICS CHARTS
+        // =====================================================================
+        function renderDashboardAndCharts() {
+            // Compute KPI Metrics
+            let totalBilledRevenue = 0;
+            let totalPendingDues = 0;
+            let pendingBillsCount = 0;
+            let totalAddonRevenue = 0;
+            let depositsHeld = 0;
+            const todayStr = new Date().toISOString().split('T')[0];
+            let upcomingEventsCount = 0;
+
+            const eventTypeTotals = {};
+
+            bills.forEach(bill => {
+                const totals = computeBillTotals(bill);
+                totalBilledRevenue += totals.rentalTotalWithTax;
+                totalPendingDues += totals.balanceDue;
+                if (totals.balanceDue > 0) pendingBillsCount++;
+
+                const addons = Number(bill.charges.ac) + Number(bill.charges.dining) + Number(bill.charges.decor) + Number(bill.charges.genset) + Number(bill.charges.cleaning);
+                totalAddonRevenue += addons;
+
+                if (bill.depositStatus === 'Held') {
+                    depositsHeld += totals.deposit;
+                }
+
+                if (bill.eventDate >= todayStr) {
+                    upcomingEventsCount++;
+                }
+
+                const eType = bill.eventType.split(' ')[0];
+                eventTypeTotals[eType] = (eventTypeTotals[eType] || 0) + totals.rentalTotalWithTax;
+            });
+
+            // Ledger Totals (Exclude Security Deposit Refunds from pure Operating Expense)
+            let totalCashIn = 0;
+            let totalOperatingExpenses = 0;
+            const expenseCategoryMap = {};
+
+            ledger.forEach(tx => {
+                if (tx.type === 'Income') {
+                    totalCashIn += Number(tx.amount);
+                } else {
+                    if (tx.category !== 'Security Deposit Refund') {
+                        totalOperatingExpenses += Number(tx.amount);
+                        expenseCategoryMap[tx.category] = (expenseCategoryMap[tx.category] || 0) + Number(tx.amount);
+                    }
+                }
+            });
+
+            const netProfit = totalBilledRevenue - totalOperatingExpenses;
+            const profitMargin = totalBilledRevenue > 0 ? Math.round((netProfit / totalBilledRevenue) * 100) : 0;
+            const expenseRatio = totalBilledRevenue > 0 ? Math.round((totalOperatingExpenses / totalBilledRevenue) * 100) : 0;
+
+            // Update KPI Cards
+            document.getElementById('kpi-revenue').textContent = formatINR(totalBilledRevenue);
+            document.getElementById('kpi-collected-sub').textContent = `${formatINR(totalCashIn)} total cash/bank inflow`;
+            document.getElementById('kpi-expenses').textContent = formatINR(totalOperatingExpenses);
+            document.getElementById('kpi-expense-ratio').textContent = `${expenseRatio}% of billed revenue`;
+            document.getElementById('kpi-profit').textContent = formatINR(netProfit);
+            document.getElementById('kpi-margin').textContent = `${profitMargin}% Net Operating Margin`;
+            document.getElementById('kpi-pending').textContent = formatINR(totalPendingDues);
+            document.getElementById('kpi-pending-count').textContent = `${pendingBillsCount} booking(s) with pending balance`;
+            document.getElementById('kpi-upcoming').textContent = upcomingEventsCount;
+            document.getElementById('kpi-deposits-held').textContent = `${formatINR(depositsHeld)} refundable deposits held`;
+
+            // Update Nav Badge
+            const badge = document.getElementById('nav-pending-badge');
+            if (pendingBillsCount > 0) {
+                badge.textContent = pendingBillsCount;
+                badge.classList.remove('hidden');
+            } else {
+                badge.classList.add('hidden');
+            }
+
+            // Insights Strip
+            const avgRev = bills.length > 0 ? Math.round(totalBilledRevenue / bills.length) : 0;
+            const totalSub = bills.reduce((acc, b) => acc + computeBillTotals(b).subTotal, 0);
+            const addonShare = totalSub > 0 ? Math.round((totalAddonRevenue / totalSub) * 100) : 0;
+            document.getElementById('insight-avg-booking').textContent = formatINR(avgRev);
+            document.getElementById('insight-addon-share').textContent = `${addonShare}%`;
+
+            // Smart Recommendations
+            const recList = document.getElementById('smart-recommendations');
+            recList.innerHTML = `
+                <li>• <strong>Collection Priority:</strong> ${formatINR(totalPendingDues)} is currently pending across ${pendingBillsCount} upcoming events. Ensure balance settlement 3 days before Muhurtham.</li>
+                <li>• <strong>Add-on Revenue Driver:</strong> Centralized A/C, Dining & Decor packages generate <strong>${addonShare}%</strong> of gross hall billing—consider bundling A/C + Genset packages for off-peak dates.</li>
+                <li>• <strong>Deposit Liability:</strong> You hold <strong>${formatINR(depositsHeld)}</strong> in refundable caution deposits; verify TANGEDCO EB meter readings before releasing post-event refunds.</li>
+            `;
+
+            // Render Charts
+            renderMonthlyBarChart();
+            renderEventTypeDoughnut(eventTypeTotals);
+            renderExpenseBarChart(expenseCategoryMap);
+        }
+
+        function renderMonthlyBarChart() {
+            const ctx = document.getElementById('revenueExpenseChart').getContext('2d');
+            if (charts.revExp) charts.revExp.destroy();
+
+            // Group ledger by YYYY-MM
+            const monthMap = {};
+            ledger.forEach(tx => {
+                const ym = tx.date.slice(0, 7);
+                if (!monthMap[ym]) monthMap[ym] = { income: 0, expense: 0 };
+                if (tx.type === 'Income') monthMap[ym].income += Number(tx.amount);
+                else if (tx.category !== 'Security Deposit Refund') monthMap[ym].expense += Number(tx.amount);
+            });
+
+            const sortedMonths = Object.keys(monthMap).sort();
+            const labels = sortedMonths.map(ym => {
+                const [y, m] = ym.split('-');
+                return new Date(y, Number(m) - 1).toLocaleDateString('en-IN', { month: 'short', year: '2-digit' });
+            });
+            const incomeData = sortedMonths.map(ym => monthMap[ym].income);
+            const expenseData = sortedMonths.map(ym => monthMap[ym].expense);
+
+            charts.revExp = new Chart(ctx, {
+                type: 'bar',
+                data: {
+                    labels,
+                    datasets: [
+                        {
+                            label: 'Receipts / Inflow (₹)',
+                            data: incomeData,
+                            backgroundColor: '#0f172a',
+                            borderRadius: 6,
+                        },
+                        {
+                            label: 'Operating Expenses (₹)',
+                            data: expenseData,
+                            backgroundColor: '#d4af37',
+                            borderRadius: 6,
+                        }
+                    ]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: { position: 'top', labels: { boxWidth: 12, font: { size: 11 } } }
+                    },
+                    scales: {
+                        y: {
+                            beginAtZero: true,
+                            ticks: {
+                                callback: val => '₹' + (val / 1000) + 'k',
+                                font: { size: 11 }
+                            },
+                            grid: { color: '#f1f5f9' }
+                        },
+                        x: { grid: { display: false }, ticks: { font: { size: 11 } } }
+                    }
+                }
+            });
+        }
+
+        function renderEventTypeDoughnut(eventTypeTotals) {
+            const ctx = document.getElementById('eventTypeChart').getContext('2d');
+            if (charts.eventType) charts.eventType.destroy();
+
+            const labels = Object.keys(eventTypeTotals);
+            const data = Object.values(eventTypeTotals);
+            const colors = ['#0f172a', '#d4af37', '#059669', '#854d0e', '#ea580c'];
+
+            charts.eventType = new Chart(ctx, {
+                type: 'doughnut',
+                data: {
+                    labels,
+                    datasets: [{
+                        data,
+                        backgroundColor: colors,
+                        borderWidth: 2,
+                        borderColor: '#ffffff'
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    cutout: '64%',
+                    plugins: { legend: { display: false } }
+                }
+            });
+
+            const legendEl = document.getElementById('event-type-legend');
+            legendEl.innerHTML = labels.map((lbl, idx) => `
+                <div class="flex items-center justify-between bg-slate-50 px-2 py-1 rounded">
+                    <span class="flex items-center gap-1.5 truncate">
+                        <span class="w-2.5 h-2.5 rounded-full shrink-0" style="background:${colors[idx % colors.length]}"></span>
+                        <span class="truncate text-slate-700 font-medium">${lbl}</span>
+                    </span>
+                    <span class="font-bold text-slate-900 tabular-nums ml-1">${formatINR(data[idx])}</span>
+                </div>
+            `).join('');
+        }
+
+        function renderExpenseBarChart(expenseCategoryMap) {
+            const ctx = document.getElementById('expenseCategoryChart').getContext('2d');
+            if (charts.expCat) charts.expCat.destroy();
+
+            const labels = Object.keys(expenseCategoryMap).map(k => k.split('/')[0].trim());
+            const data = Object.values(expenseCategoryMap);
+
+            charts.expCat = new Chart(ctx, {
+                type: 'bar',
+                data: {
+                    labels,
+                    datasets: [{
+                        label: 'Expense (₹)',
+                        data,
+                        backgroundColor: '#e11d48',
+                        borderRadius: 6
+                    }]
+                },
+                options: {
+                    indexAxis: 'y',
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: { legend: { display: false } },
+                    scales: {
+                        x: {
+                            beginAtZero: true,
+                            ticks: { callback: v => '₹' + (v / 1000) + 'k', font: { size: 10 } }
+                        },
+                        y: { ticks: { font: { size: 10 } }, grid: { display: false } }
+                    }
+                }
+            });
+        }
+
+        // =====================================================================
+        // BILLING GENERATOR & LIVE INVOICE PREVIEW
+        // =====================================================================
+        function initBillingDefaults() {
+            const today = new Date().toISOString().split('T')[0];
+            document.getElementById('bill-date').value = today;
+
+            // Default future event date (+14 days)
+            const future = new Date();
+            future.setDate(future.getDate() + 14);
+            document.getElementById('bill-event-date').value = future.toISOString().split('T')[0];
+
+            generateNextInvoiceNumber();
+            updateLivePreview();
+        }
+
+        function generateNextInvoiceNumber() {
+            const nextNum = 101 + bills.length;
+            document.getElementById('bill-invoice-no').value = `SKM-2026-${nextNum}`;
+        }
+
+        function applyEventPreset() {
+            const type = document.getElementById('bill-event-type').value;
+            if (type.includes('Marriage')) {
+                document.getElementById('bill-slot').value = 'Full Day (24 Hrs)';
+                document.getElementById('charge-hall').value = 75000;
+                document.getElementById('charge-ac').value = 22000;
+                document.getElementById('charge-dining').value = 15000;
+                document.getElementById('charge-decor').value = 20000;
+                document.getElementById('charge-deposit').value = 15000;
+            } else if (type.includes('Reception')) {
+                document.getElementById('bill-slot').value = 'Evening (4 PM - 11 PM)';
+                document.getElementById('charge-hall').value = 50000;
+                document.getElementById('charge-ac').value = 15000;
+                document.getElementById('charge-dining').value = 10000;
+                document.getElementById('charge-decor').value = 18000;
+                document.getElementById('charge-deposit').value = 10000;
+            } else if (type.includes('Engagement') || type.includes('Seemantham')) {
+                document.getElementById('bill-slot').value = 'Morning (6 AM - 3 PM)';
+                document.getElementById('charge-hall').value = 35000;
+                document.getElementById('charge-ac').value = 10000;
+                document.getElementById('charge-dining').value = 7500;
+                document.getElementById('charge-decor').value = 8000;
+                document.getElementById('charge-deposit').value = 5000;
+            } else {
+                document.getElementById('bill-slot').value = 'Morning (6 AM - 3 PM)';
+                document.getElementById('charge-hall').value = 28000;
+                document.getElementById('charge-ac').value = 10000;
+                document.getElementById('charge-dining').value = 5000;
+                document.getElementById('charge-decor').value = 5000;
+                document.getElementById('charge-deposit').value = 5000;
+            }
+            checkDateConflict();
+        }
+
+        function checkDateConflict() {
+            const eventDate = document.getElementById('bill-event-date').value;
+            const slot = document.getElementById('bill-slot').value;
+            const alertBox = document.getElementById('booking-conflict-alert');
+
+            const conflict = bills.find(b => {
+                if (b.eventDate !== eventDate) return false;
+                if (b.slot === 'Full Day (24 Hrs)' || slot === 'Full Day (24 Hrs)') return true;
+                return b.slot === slot;
+            });
+
+            if (conflict) {
+                document.getElementById('booking-conflict-text').textContent =
+                    `${formatDateDisplay(eventDate)} (${conflict.slot}) is already reserved for ${conflict.customer} (${conflict.invoiceNo}).`;
+                alertBox.classList.remove('hidden');
+            } else {
+                alertBox.classList.add('hidden');
+            }
+        }
+
+        function updateLivePreview() {
+            const invNo = document.getElementById('bill-invoice-no').value;
+            const billDate = document.getElementById('bill-date').value;
+            const customer = document.getElementById('bill-customer').value || 'Prospective Customer';
+            const phone = document.getElementById('bill-phone').value || '+91 --';
+            const eventType = document.getElementById('bill-event-type').value;
+            const eventDate = document.getElementById('bill-event-date').value;
+            const slot = document.getElementById('bill-slot').value;
+            const guests = document.getElementById('bill-guests').value;
+
+            const charges = {
+                hall: Number(document.getElementById('charge-hall').value) || 0,
+                ac: Number(document.getElementById('charge-ac').value) || 0,
+                dining: Number(document.getElementById('charge-dining').value) || 0,
+                decor: Number(document.getElementById('charge-decor').value) || 0,
+                genset: Number(document.getElementById('charge-genset').value) || 0,
+                cleaning: Number(document.getElementById('charge-cleaning').value) || 0,
+            };
+
+            const discount = Number(document.getElementById('charge-discount').value) || 0;
+            const gstRate = Number(document.getElementById('charge-gst').value) || 0;
+            const deposit = Number(document.getElementById('charge-deposit').value) || 0;
+            const paid = Number(document.getElementById('bill-paid').value) || 0;
+            const mode = document.getElementById('bill-payment-mode').value;
+
+            const totals = computeBillTotals({ charges, discount, gstRate, deposit, paid });
+
+            document.getElementById('bill-balance-display').value = formatINR(totals.balanceDue);
+
+            // Populate Invoice Preview
+            document.getElementById('prev-inv-no').textContent = invNo;
+            document.getElementById('prev-bill-date').textContent = `Date: ${formatDateDisplay(billDate)}`;
+            document.getElementById('prev-customer').textContent = customer;
+            document.getElementById('prev-phone').textContent = phone;
+            document.getElementById('prev-event-type').textContent = `${eventType} (~${guests} Guests)`;
+            document.getElementById('prev-event-date').textContent = `Function Date: ${formatDateDisplay(eventDate)}`;
+            document.getElementById('prev-slot').textContent = slot;
+
+            const lineItems = [
+                { label: 'Main Air-Conditioned Marriage Hall Rent', val: charges.hall },
+                { label: 'Centralized A/C Plant Operation Charges', val: charges.ac },
+                { label: 'Dining Hall & Kitchen Utensils Facility', val: charges.dining },
+                { label: 'Stage Decoration & Illumination Package', val: charges.decor },
+                { label: 'Standby Generator / Power Backup', val: charges.genset },
+                { label: 'Housekeeping, Sanitation & Cleaning', val: charges.cleaning }
+            ].filter(item => item.val > 0);
+
+            document.getElementById('prev-items-body').innerHTML = lineItems.map(item => `
+                <tr>
+                    <td class="py-1.5">${item.label}</td>
+                    <td class="py-1.5 text-right font-medium tabular-nums">${formatINR(item.val)}</td>
+                </tr>
+            `).join('');
+
+            document.getElementById('prev-subtotal').textContent = formatINR(totals.subTotal);
+            document.getElementById('prev-discount-row').style.display = discount > 0 ? 'flex' : 'none';
+            document.getElementById('prev-discount').textContent = `-${formatINR(discount)}`;
+
+            document.getElementById('prev-gst-row').style.display = gstRate > 0 ? 'flex' : 'none';
+            document.getElementById('prev-gst-label').textContent = `GST (${gstRate}% — CGST 9% + SGST 9%):`;
+            document.getElementById('prev-gst').textContent = formatINR(totals.gstAmount);
+
+            document.getElementById('prev-deposit-row').style.display = deposit > 0 ? 'flex' : 'none';
+            document.getElementById('prev-deposit').textContent = formatINR(deposit);
+
+            document.getElementById('prev-grand-total').textContent = formatINR(totals.grandTotal);
+            document.getElementById('prev-paid-label').textContent = `Paid (${mode}):`;
+            document.getElementById('prev-paid').textContent = formatINR(paid);
+            document.getElementById('prev-balance').textContent = formatINR(totals.balanceDue);
+        }
+
+        function saveAndRecordBill(e) {
+            e.preventDefault();
+            const newBill = {
+                id: 'BILL-' + Date.now(),
+                invoiceNo: document.getElementById('bill-invoice-no').value,
+                billDate: document.getElementById('bill-date').value,
+                customer: document.getElementById('bill-customer').value.trim(),
+                phone: document.getElementById('bill-phone').value.trim(),
+                eventType: document.getElementById('bill-event-type').value,
+                eventDate: document.getElementById('bill-event-date').value,
+                slot: document.getElementById('bill-slot').value,
+                guests: Number(document.getElementById('bill-guests').value) || 0,
+                charges: {
+                    hall: Number(document.getElementById('charge-hall').value) || 0,
+                    ac: Number(document.getElementById('charge-ac').value) || 0,
+                    dining: Number(document.getElementById('charge-dining').value) || 0,
+                    decor: Number(document.getElementById('charge-decor').value) || 0,
+                    genset: Number(document.getElementById('charge-genset').value) || 0,
+                    cleaning: Number(document.getElementById('charge-cleaning').value) || 0,
+                },
+                discount: Number(document.getElementById('charge-discount').value) || 0,
+                gstRate: Number(document.getElementById('charge-gst').value) || 0,
+                deposit: Number(document.getElementById('charge-deposit').value) || 0,
+                depositStatus: (Number(document.getElementById('charge-deposit').value) || 0) > 0 ? 'Held' : 'None',
+                paid: Number(document.getElementById('bill-paid').value) || 0,
+                paymentMode: document.getElementById('bill-payment-mode').value
+            };
+
+            bills.unshift(newBill);
+
+            // Auto-post paid advance/amount to Accounting Ledger
+            if (newBill.paid > 0) {
+                ledger.push({
+                    id: 'TX-' + Date.now(),
+                    date: newBill.billDate,
+                    ref: newBill.invoiceNo,
+                    desc: `${newBill.eventType} Booking Receipt - ${newBill.customer}`,
+                    category: 'Hall Rent & Booking',
+                    type: 'Income',
+                    mode: newBill.paymentMode,
+                    amount: newBill.paid
+                });
+            }
+
+            saveAppData();
+            refreshAllViews();
+            showToast(`Invoice ${newBill.invoiceNo} saved & ${formatINR(newBill.paid)} posted to Ledger!`);
+            resetBillingForm();
+        }
+
+        function resetBillingForm() {
+            document.getElementById('bill-customer').value = '';
+            document.getElementById('bill-phone').value = '';
+            document.getElementById('charge-discount').value = 0;
+            document.getElementById('bill-paid').value = 50000;
+            generateNextInvoiceNumber();
+            updateLivePreview();
+            checkDateConflict();
+        }
+
+        function loadBillIntoPreview(billId) {
+            const b = bills.find(item => item.id === billId);
+            if (!b) return;
+            document.getElementById('bill-invoice-no').value = b.invoiceNo;
+            document.getElementById('bill-date').value = b.billDate;
+            document.getElementById('bill-customer').value = b.customer;
+            document.getElementById('bill-phone').value = b.phone;
+            document.getElementById('bill-event-type').value = b.eventType;
+            document.getElementById('bill-event-date').value = b.eventDate;
+            document.getElementById('bill-slot').value = b.slot;
+            document.getElementById('bill-guests').value = b.guests;
+            document.getElementById('charge-hall').value = b.charges.hall;
+            document.getElementById('charge-ac').value = b.charges.ac;
+            document.getElementById('charge-dining').value = b.charges.dining;
+            document.getElementById('charge-decor').value = b.charges.decor;
+            document.getElementById('charge-genset').value = b.charges.genset;
+            document.getElementById('charge-cleaning').value = b.charges.cleaning;
+            document.getElementById('charge-discount').value = b.discount;
+            document.getElementById('charge-gst').value = b.gstRate;
+            document.getElementById('charge-deposit').value = b.deposit;
+            document.getElementById('bill-paid').value = b.paid;
+            document.getElementById('bill-payment-mode').value = b.paymentMode;
+            updateLivePreview();
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+            showToast(`Loaded ${b.invoiceNo} into preview.`);
+        }
+
+        function renderBillsTable() {
+            const tbody = document.getElementById('bills-table-body');
+            tbody.innerHTML = bills.map(b => {
+                const t = computeBillTotals(b);
+                const statusBadge = t.balanceDue === 0
+                    ? '<span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-emerald-100 text-emerald-800">Settled</span>'
+                    : b.paid > 0
+                    ? '<span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-amber-100 text-amber-800">Partial</span>'
+                    : '<span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-rose-100 text-rose-800">Unpaid</span>';
+
+                return `
+                    <tr class="hover:bg-slate-50 transition">
+                        <td class="py-3 px-3 font-bold text-royal-900 tabular-nums">${b.invoiceNo}</td>
+                        <td class="py-3 px-3">
+                            <div class="font-semibold text-slate-900">${b.customer}</div>
+                            <div class="text-xs text-slate-500">${b.phone}</div>
+                        </td>
+                        <td class="py-3 px-3">
+                            <div class="font-medium text-slate-800">${b.eventType}</div>
+                            <div class="text-xs text-slate-500">${formatDateDisplay(b.eventDate)} • ${b.slot.split(' ')[0]}</div>
+                        </td>
+                        <td class="py-3 px-3 text-right font-bold tabular-nums">${formatINR(t.grandTotal)}</td>
+                        <td class="py-3 px-3 text-right text-emerald-700 font-semibold tabular-nums">${formatINR(b.paid)}</td>
+                        <td class="py-3 px-3 text-right text-rose-600 font-bold tabular-nums">${formatINR(t.balanceDue)}</td>
+                        <td class="py-3 px-3 text-center">${statusBadge}</td>
+                        <td class="py-3 px-3 text-right space-x-1 whitespace-nowrap">
+                            <button onclick="loadBillIntoPreview('${b.id}')" title="View / Print Invoice" class="px-2.5 py-1 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-lg text-xs font-medium">
+                                <i class="fa-solid fa-eye"></i> Preview
+                            </button>
+                            ${t.balanceDue > 0 ? `
+                                <button onclick="openSettleModal('${b.id}')" class="px-2.5 py-1 bg-emerald-600 hover:bg-emerald-700 text-white rounded-lg text-xs font-medium">
+                                    Collect Due
+                                </button>
+                            ` : ''}
+                        </td>
+                    </tr>
+                `;
+            }).join('');
+        }
+
+        // =====================================================================
+        // ACCOUNTING LEDGER (CASHBOOK)
+        // =====================================================================
+        function renderLedger() {
+            const search = document.getElementById('ledger-search').value.toLowerCase();
+            const typeFilter = document.getElementById('ledger-filter-type').value;
+            const catFilter = document.getElementById('ledger-filter-category').value;
+            const modeFilter = document.getElementById('ledger-filter-mode').value;
+
+            // Sort chronologically ascending to compute accurate running balance
+            const sorted = [...ledger].sort((a, b) => a.date.localeCompare(b.date));
+
+            let runningBalance = 0;
+            let totalCredit = 0;
+            let totalDebit = 0;
+
+            const enriched = sorted.map(tx => {
+                const amt = Number(tx.amount) || 0;
+                if (tx.type === 'Income') {
+                    runningBalance += amt;
+                    totalCredit += amt;
+                } else {
+                    runningBalance -= amt;
+                    totalDebit += amt;
+                }
+                return { ...tx, runningBalance };
+            });
+
+            document.getElementById('ledger-total-credit').textContent = formatINR(totalCredit);
+            document.getElementById('ledger-total-debit').textContent = formatINR(totalDebit);
+            document.getElementById('ledger-closing-balance').textContent = formatINR(runningBalance);
+
+            // Apply Filters & display newest first
+            const filtered = enriched.filter(tx => {
+                if (typeFilter !== 'ALL' && tx.type !== typeFilter) return false;
+                if (catFilter !== 'ALL' && tx.category !== catFilter) return false;
+                if (modeFilter !== 'ALL' && tx.mode !== modeFilter) return false;
+                if (search && !(`${tx.desc} ${tx.ref} ${tx.category}`.toLowerCase().includes(search))) return false;
+                return true;
+            }).reverse();
+
+            const tbody = document.getElementById('ledger-table-body');
+            if (filtered.length === 0) {
+                tbody.innerHTML = `<tr><td colspan="9" class="py-8 text-center text-slate-400">No ledger entries match your current filter.</td></tr>`;
+                return;
+            }
+
+            tbody.innerHTML = filtered.map(tx => `
+                <tr class="hover:bg-slate-50 transition">
+                    <td class="py-3 px-4 whitespace-nowrap text-slate-600">${formatDateDisplay(tx.date)}</td>
+                    <td class="py-3 px-4 font-mono text-xs font-semibold text-slate-700">${tx.ref}</td>
+                    <td class="py-3 px-4 font-medium text-slate-900">${tx.desc}</td>
+                    <td class="py-3 px-4">
+                        <span class="px-2 py-0.5 rounded-md text-[11px] font-medium bg-slate-100 text-slate-700">${tx.category}</span>
+                    </td>
+                    <td class="py-3 px-4 text-xs text-slate-600">${tx.mode}</td>
+                    <td class="py-3 px-4 text-right font-bold text-emerald-700 tabular-nums">${tx.type === 'Income' ? formatINR(tx.amount) : '-'}</td>
+                    <td class="py-3 px-4 text-right font-bold text-rose-600 tabular-nums">${tx.type === 'Expense' ? formatINR(tx.amount) : '-'}</td>
+                    <td class="py-3 px-4 text-right font-extrabold text-slate-900 tabular-nums">${formatINR(tx.runningBalance)}</td>
+                    <td class="py-3 px-4 text-center">
+                        <button onclick="deleteLedgerEntry('${tx.id}')" title="Delete Entry" class="text-slate-400 hover:text-rose-600 transition">
+                            <i class="fa-solid fa-trash-can text-xs"></i>
+                        </button>
+                    </td>
+                </tr>
+            `).join('');
+        }
+
+        function deleteLedgerEntry(txId) {
+            ledger = ledger.filter(t => t.id !== txId);
+            saveAppData();
+            refreshAllViews();
+            showToast('Ledger entry removed.', 'warning');
+        }
+
+        // Expense / Income Modal Handlers
+        function openExpenseModal(defaultType = 'Expense') {
+            document.getElementById('tx-type').value = defaultType;
+            document.getElementById('tx-date').value = new Date().toISOString().split('T')[0];
+            document.getElementById('tx-desc').value = '';
+            document.getElementById('tx-amount').value = '';
+            updateModalCategories();
+            document.getElementById('expense-modal').classList.remove('hidden');
+        }
+
+        function closeExpenseModal() {
+            document.getElementById('expense-modal').classList.add('hidden');
+        }
+
+        function updateModalCategories() {
+            const type = document.getElementById('tx-type').value;
+            const catSelect = document.getElementById('tx-category');
+            document.getElementById('modal-tx-title').textContent =
+                type === 'Expense' ? 'Record SKM Mahal Expense Voucher' : 'Record Direct Income / Receipt';
+
+            if (type === 'Expense') {
+                catSelect.innerHTML = `
+                    <option value="Electricity / TANGEDCO EB">Electricity / TANGEDCO EB</option>
+                    <option value="Generator Diesel">Generator Diesel</option>
+                    <option value="Housekeeping & Staff Wages">Housekeeping & Staff Wages</option>
+                    <option value="Building & A/C Maintenance">Building & A/C Maintenance</option>
+                    <option value="Security Deposit Refund">Security Deposit Refund</option>
+                    <option value="Misc / Puja & Office">Misc / Puja & Office</option>
+                `;
+            } else {
+                catSelect.innerHTML = `
+                    <option value="Hall Rent & Booking">Hall Rent & Booking</option>
+                    <option value="Balance Settlement">Balance Settlement</option>
+                    <option value="Add-on Services">Add-on Services (A/C, Decor, Kitchen)</option>
+                    <option value="Misc / Puja & Office">Misc / Scrap / Other Income</option>
+                `;
+            }
+        }
+
+        function saveManualLedgerEntry(e) {
+            e.preventDefault();
+            const type = document.getElementById('tx-type').value;
+            const entry = {
+                id: 'TX-' + Date.now(),
+                date: document.getElementById('tx-date').value,
+                ref: (type === 'Expense' ? 'VCH-' : 'RCP-') + Math.floor(100 + Math.random() * 900),
+                desc: document.getElementById('tx-desc').value.trim(),
+                category: document.getElementById('tx-category').value,
+                type,
+                mode: document.getElementById('tx-mode').value,
+                amount: Number(document.getElementById('tx-amount').value) || 0
+            };
+
+            ledger.push(entry);
+            saveAppData();
+            closeExpenseModal();
+            refreshAllViews();
+            showToast(`${type} of ${formatINR(entry.amount)} recorded in Ledger!`);
+        }
+
+        // =====================================================================
+        // SCHEDULE, PENDING BALANCE SETTLEMENT & DEPOSIT TRACKER
+        // =====================================================================
+        function openSettleModal(billId) {
+            const bill = bills.find(b => b.id === billId);
+            if (!bill) return;
+            const t = computeBillTotals(bill);
+            document.getElementById('settle-bill-id').value = bill.id;
+            document.getElementById('settle-party-name').textContent = bill.customer;
+            document.getElementById('settle-inv-info').textContent = `${bill.invoiceNo} • Event: ${formatDateDisplay(bill.eventDate)}`;
+            document.getElementById('settle-due-info').textContent = `Pending Balance Due: ${formatINR(t.balanceDue)}`;
+            document.getElementById('settle-amount').value = t.balanceDue;
+            document.getElementById('settle-amount').max = t.balanceDue;
+            document.getElementById('settle-modal').classList.remove('hidden');
+        }
+
+        function closeSettleModal() {
+            document.getElementById('settle-modal').classList.add('hidden');
+        }
+
+        function submitBalanceSettlement(e) {
+            e.preventDefault();
+            const billId = document.getElementById('settle-bill-id').value;
+            const amount = Number(document.getElementById('settle-amount').value) || 0;
+            const mode = document.getElementById('settle-mode').value;
+
+            const bill = bills.find(b => b.id === billId);
+            if (!bill || amount <= 0) return;
+
+            bill.paid = Number(bill.paid) + amount;
+
+            ledger.push({
+                id: 'TX-' + Date.now(),
+                date: new Date().toISOString().split('T')[0],
+                ref: bill.invoiceNo,
+                desc: `Balance Settlement Received - ${bill.customer}`,
+                category: 'Balance Settlement',
+                type: 'Income',
+                mode,
+                amount
+            });
+
+            saveAppData();
+            closeSettleModal();
+            refreshAllViews();
+            showToast(`Collected ${formatINR(amount)} from ${bill.customer} & updated Ledger!`);
+        }
+
+        function refundSecurityDeposit(billId) {
+            const bill = bills.find(b => b.id === billId);
+            if (!bill || bill.depositStatus !== 'Held') return;
+
+            bill.depositStatus = 'Refunded';
+            ledger.push({
+                id: 'TX-' + Date.now(),
+                date: new Date().toISOString().split('T')[0],
+                ref: 'DEP-' + bill.invoiceNo.split('-').pop(),
+                desc: `Caution Deposit Refunded - ${bill.customer} (${bill.invoiceNo})`,
+                category: 'Security Deposit Refund',
+                type: 'Expense',
+                mode: 'Cash',
+                amount: Number(bill.deposit)
+            });
+
+            saveAppData();
+            refreshAllViews();
+            showToast(`Security deposit of ${formatINR(bill.deposit)} marked Refunded & logged in cashbook.`);
+        }
+
+        function renderScheduleAndTrackers() {
+            // 1. Pending Dues List
+            const pendingBills = bills.filter(b => computeBillTotals(b).balanceDue > 0);
+            const totalPending = pendingBills.reduce((sum, b) => sum + computeBillTotals(b).balanceDue, 0);
+            document.getElementById('schedule-pending-total').textContent = formatINR(totalPending);
+
+            const pendingEl = document.getElementById('pending-dues-list');
+            if (pendingBills.length === 0) {
+                pendingEl.innerHTML = `<p class="text-xs text-slate-400 py-4 text-center">All customer bookings are 100% settled!</p>`;
+            } else {
+                pendingEl.innerHTML = pendingBills.map(b => {
+                    const due = computeBillTotals(b).balanceDue;
+                    return `
+                        <div class="p-3.5 rounded-xl bg-amber-50/60 border border-amber-200/80 flex items-center justify-between gap-3">
+                            <div>
+                                <p class="font-bold text-slate-900 text-sm">${b.customer}</p>
+                                <p class="text-xs text-slate-600">${b.invoiceNo} • Event: <strong>${formatDateDisplay(b.eventDate)}</strong></p>
+                            </div>
+                            <div class="text-right">
+                                <p class="font-extrabold text-rose-600 text-sm tabular-nums">${formatINR(due)}</p>
+                                <button onclick="openSettleModal('${b.id}')" class="mt-1 px-3 py-1 bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold rounded-lg transition">
+                                    Receive Balance
+                                </button>
+                            </div>
+                        </div>
+                    `;
+                }).join('');
+            }
+
+            // 2. Security Deposits List
+            const depositBills = bills.filter(b => Number(b.deposit) > 0);
+            const heldTotal = depositBills.filter(b => b.depositStatus === 'Held').reduce((s, b) => s + Number(b.deposit), 0);
+            document.getElementById('schedule-deposit-total').textContent = `${formatINR(heldTotal)} Held`;
+
+            const depEl = document.getElementById('deposits-tracker-list');
+            depEl.innerHTML = depositBills.map(b => `
+                <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200 flex items-center justify-between gap-3">
+                    <div>
+                        <p class="font-bold text-slate-900 text-sm">${b.customer}</p>
+                        <p class="text-xs text-slate-500">${b.invoiceNo} • Function: ${formatDateDisplay(b.eventDate)}</p>
+                    </div>
+                    <div class="text-right">
+                        <p class="font-bold text-indigo-700 text-sm tabular-nums">${formatINR(b.deposit)}</p>
+                        ${b.depositStatus === 'Held'
+                            ? `<button onclick="refundSecurityDeposit('${b.id}')" class="mt-1 px-2.5 py-1 bg-indigo-600 hover:bg-indigo-700 text-white text-[11px] font-semibold rounded-lg transition">Mark Refunded</button>`
+                            : `<span class="inline-block mt-1 px-2 py-0.5 bg-slate-200 text-slate-600 text-[11px] font-semibold rounded">Refunded</span>`
+                        }
+                    </div>
+                </div>
+            `).join('');
+
+            // 3. Master Event Schedule Cards
+            const sortedSchedule = [...bills].sort((a, b) => a.eventDate.localeCompare(b.eventDate));
+            const today = new Date().toISOString().split('T')[0];
+
+            document.getElementById('master-schedule-grid').innerHTML = sortedSchedule.map(b => {
+                const isUpcoming = b.eventDate >= today;
+                const t = computeBillTotals(b);
+                return `
+                    <div class="p-4 rounded-2xl border ${isUpcoming ? 'border-gold-500/50 bg-amber-50/30' : 'border-slate-200 bg-slate-50/60'} flex flex-col justify-between">
+                        <div>
+                            <div class="flex items-center justify-between mb-2">
+                                <span class="text-xs font-bold px-2.5 py-0.5 rounded-full ${isUpcoming ? 'bg-royal-900 text-gold-300' : 'bg-slate-200 text-slate-600'}">
+                                    ${formatDateDisplay(b.eventDate)}
+                                </span>
+                                <span class="text-[11px] font-semibold text-slate-500">${b.slot.split(' ')[0]} Slot</span>
+                            </div>
+                            <h4 class="font-bold text-slate-900 text-sm">${b.eventType}</h4>
+                            <p class="text-xs font-medium text-slate-700 mt-0.5">${b.customer}</p>
+                            <p class="text-[11px] text-slate-500 mt-0.5"><i class="fa-solid fa-users mr-1"></i> ${b.guests} Guests • ${b.phone}</p>
+                        </div>
+                        <div class="mt-3 pt-2.5 border-t border-slate-200/80 flex items-center justify-between text-xs">
+                            <span class="text-slate-500">${b.invoiceNo}</span>
+                            <span class="font-bold ${t.balanceDue > 0 ? 'text-rose-600' : 'text-emerald-700'}">
+                                ${t.balanceDue > 0 ? 'Due: ' + formatINR(t.balanceDue) : 'Paid Full'}
+                            </span>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        // =====================================================================
+        // CSV EXPORTS FOR EXCEL / TALLY
+        // =====================================================================
+        function downloadCSV(filename, rows) {
+            const csvContent = rows.map(r => r.map(val => `"${String(val).replace(/"/g, '""')}"`).join(',')).join('\n');
+            const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+            const link = document.createElement('a');
+            link.href = URL.createObjectURL(blob);
+            link.download = filename;
+            link.click();
+        }
+
+        function exportLedgerCSV() {
+            const sorted = [...ledger].sort((a, b) => a.date.localeCompare(b.date));
+            let bal = 0;
+            const rows = [['Date', 'Voucher/Ref', 'Particulars', 'Account Category', 'Mode', 'Credit (INR)', 'Debit (INR)', 'Running Balance (INR)']];
+            sorted.forEach(tx => {
+                if (tx.type === 'Income') bal += Number(tx.amount);
+                else bal -= Number(tx.amount);
+                rows.push([
+                    tx.date,
+                    tx.ref,
+                    tx.desc,
+                    tx.category,
+                    tx.mode,
+                    tx.type === 'Income' ? tx.amount : 0,
+                    tx.type === 'Expense' ? tx.amount : 0,
+                    bal
+                ]);
+            });
+            downloadCSV('SKM_Mahal_Accounting_Ledger.csv', rows);
+            showToast('Accounting Ledger CSV downloaded.');
+        }
+
+        function exportBillsCSV() {
+            const rows = [['Invoice No', 'Bill Date', 'Customer', 'Phone', 'Event Type', 'Event Date', 'Slot', 'Grand Total (INR)', 'Paid (INR)', 'Balance Due (INR)', 'Deposit Status']];
+            bills.forEach(b => {
+                const t = computeBillTotals(b);
+                rows.push([b.invoiceNo, b.billDate, b.customer, b.phone, b.eventType, b.eventDate, b.slot, t.grandTotal, b.paid, t.balanceDue, b.depositStatus]);
+            });
+            downloadCSV('SKM_Mahal_Customer_Bills.csv', rows);
+            showToast('Customer Bills CSV downloaded.');
+        }
+
+        // Refresh All UI Views
+        function refreshAllViews() {
+            renderDashboardAndCharts();
+            renderBillsTable();
+            renderLedger();
+            renderScheduleAndTrackers();
+            generateNextInvoiceNumber();
+        }
+
+        // Initialize App on Window Load
+        window.onload = function () {
+            loadAppData();
+            initBillingDefaults();
+            refreshAllViews();
+        };
+    </script>
+</body>
+</html>
